@@ -52,6 +52,20 @@ test('filters real project repositories and announces the result', async ({ page
   await expect(page.locator('.project:visible')).toHaveCount(3);
 });
 
+test('filtering after scrolling down keeps results and controls in view', async ({ page }) => {
+  await settlePage(page);
+  await page.evaluate(() => {
+    const camera = document.querySelector('#project-camera');
+    window.scrollTo({ top: window.scrollY + camera.getBoundingClientRect().top - 150, behavior: 'instant' });
+  });
+  const mobileFilter = page.getByRole('group', { name: 'Filter projects' }).getByRole('button', { name: 'Mobile' });
+  await mobileFilter.click();
+  await expect(page.locator('#project-native')).toBeInViewport();
+  await expect(mobileFilter).toBeInViewport();
+  const bounds = await page.locator('#project-native').evaluate(element => ({ top: element.getBoundingClientRect().top, header: document.querySelector('.site-header').getBoundingClientRect().bottom }));
+  expect(bounds.top).toBeGreaterThanOrEqual(bounds.header);
+});
+
 test('all internal links resolve and outbound links are safe', async ({ page }) => {
   await settlePage(page);
   const brokenLinks = await page.locator('a[href^="#"]').evaluateAll(links => links.filter(link => !document.getElementById(link.hash.slice(1))).map(link => link.hash));

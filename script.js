@@ -61,6 +61,14 @@ filterButtons.forEach((button) => {
     });
     filterButtons.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
     filterStatus.textContent = `Showing ${filter === 'all' ? 'all ' : ''}${visibleCount} ${filter === 'all' ? '' : `${filter} `}project${visibleCount === 1 ? '' : 's'}.`;
+
+    // Removing earlier projects can put the selected result above the viewport.
+    // Keep the result and its filters together without moving keyboard focus.
+    const firstVisibleProject = [...projects].find(project => !project.hidden);
+    const headerBottom = document.querySelector('.site-header').getBoundingClientRect().bottom;
+    if (firstVisibleProject && firstVisibleProject.getBoundingClientRect().top < headerBottom + 16) {
+      document.querySelector('.work-layout').scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
   });
 });
 
