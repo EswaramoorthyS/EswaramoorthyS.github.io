@@ -56,7 +56,13 @@ The palette and display typography echo the reference while the layouts and artw
 
 ## GitHub Pages
 
-Serve the repository root through GitHub Pages. `index.html` is the entrypoint. All local styles, scripts, and icons use relative paths. Nothing needs to be built or deployed from Node.js.
+Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+
+The **Verify and deploy portfolio** workflow tests pull requests without publishing them. After a push or merge to `main`, it runs Playwright first, then deploys the static website to the `github-pages` environment. You can also use **Actions → Verify and deploy portfolio → Run workflow**, selecting `main`, to redeploy.
+
+The deployment artifact contains only `index.html`, `default.html`, `styles.css`, `script.js`, `.nojekyll`, and `assets/`. Development files, dependencies, and browser reports are not published. `index.html` is the entrypoint; no production build or Node.js runtime is required.
+
+Switching Pages to GitHub Actions does not itself deploy anything. If the old site remains visible, check that the latest `main` workflow includes a successful **Deploy to GitHub Pages** job—not just passing tests. GitHub may require environment approval; follow the pending deployment’s link if so.
 
 ## Accessibility
 
