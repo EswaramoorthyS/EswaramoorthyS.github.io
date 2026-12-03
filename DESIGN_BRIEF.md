@@ -16,7 +16,7 @@ The page should communicate two things immediately: thoughtful frontend/mobile c
 
 ## Character direction
 
-Use the provided character assets as a stylized mascot. The approved local approximation is inspired by the supplied photograph: dark hair, warmer medium-brown skin, moustache/light stubble, and navy clothing. Do not claim a photorealistic likeness or a tailored suit. Do not upload or embed the reference photograph.
+Use the provided character assets as a stylized mascot. The approved local approximation is inspired by the supplied photograph: dark hair, warmer medium-brown skin, light jaw stubble, and navy clothing. Keep the original mouth expressions unobstructed; do not add a painted moustache. Do not claim a photorealistic likeness or a tailored suit. Do not upload or embed the reference photograph.
 
 Keep every expression at 1024 × 1024, registered to the same coordinate space. Apply styling consistently to all fourteen expressions; a neutral-only replacement is not acceptable. Any future replacement portrait needs landmarks remeasured.
 

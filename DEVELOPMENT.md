@@ -64,7 +64,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chrome npm test
 
 UI illustrations are **not product screenshots** and are labeled. Featured repositories are iCube, reactNative_sample, and videoCameraReact. No invented clients, experience totals, testimonials, or press coverage are included.
 
-The mascot is a local approximation inspired by the user's supplied photo, not a photorealistic portrait. Dark hair, warm skin, moustache/stubble, and navy knitwear are applied across all expressions. The reference photo is neither uploaded nor embedded. `scripts/style-mascot.mjs` documents the local processing and expects original textures; do not run it on already-styled images.
+The mascot is a local approximation inspired by the user's supplied photo, not a photorealistic portrait. Dark hair, warm skin, light jaw stubble, and navy knitwear are applied across all expressions. The original lips and mouth remain unobstructed; no painted moustache is added. The reference photo is neither uploaded nor embedded. `scripts/style-mascot.mjs` documents the local processing and expects original textures; do not run it on already-styled images. Pass an original-texture directory as its first argument to regenerate `public/faces/` without modifying the source set.
 
 Fonts load from Fontshare and Google Fonts with system fallbacks. There are no analytics scripts, secrets, paid services, or fake newsletter submissions.
 
