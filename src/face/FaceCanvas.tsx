@@ -140,6 +140,9 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
         const p = local(x, y);
         const at = e.pick(p.x, p.y);
         if (!at || !e.grab(id, at.u, at.v, p.x, p.y)) return false;
+        // Interaction is an explicit wake signal after a viewport/visibility change.
+        // IntersectionObserver delivery can lag behind a restored hero viewport.
+        e.start();
         downs.set(id, {t: performance.now(), x: p.x, y: p.y, moved: 0, u: at.u, v: at.v});
         if (downs.size === 1) show(grabFace(at.u, at.v));
         mode = 'held';
@@ -240,6 +243,7 @@ export function FaceCanvas({stageRef, discColor, onMood}: Props) {
       };
       surpriseRef.current = () => {
         if (e.held) return;
+        e.start();
         e.poke(rig.nose.x, rig.nose.y);
         pulls += 1;
         const pool = releaseFaces.filter(key => key !== face && available.has(key));
