@@ -6,14 +6,15 @@ import {resolve} from 'node:path';
 // dimensions and landmarks. No reference photograph is uploaded or embedded.
 // Run once against the original expression set, with the local app running.
 const root = resolve(import.meta.dirname, '..');
+const inputDirectory = resolve(process.argv[2] || resolve(root, 'public/faces'));
 const keys = ['base', 'g_grimace', 'g_ouch', 'g_squish', 'l_left', 'l_right', 'x_cross', 'x_tongue', 'x_shock', 'x_laugh', 'x_skeptic', 'x_whistle', 'x_smug', 'x_dizzy'];
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined});
 const page = await browser.newPage();
 await page.goto('http://127.0.0.1:4173');
 try {
   for (const key of keys) {
-    const input = await readFile(resolve(root, 'public/faces', `${key}.webp`));
-    const output = await page.evaluate(async ({data, key}) => {
+    const input = await readFile(resolve(inputDirectory, `${key}.webp`));
+    const output = await page.evaluate(async ({data}) => {
       const image = new Image();
       image.src = `data:image/webp;base64,${data}`;
       await image.decode();
@@ -58,33 +59,8 @@ try {
       ctx.clearRect(0, 0, 1024, 265);
       ctx.drawImage(recolored, 0, 0, 1024, 265, 0, 45, 1024, 220);
 
-      // Expression-aware grooming: the moustache follows each mouth position.
-      const positions = {
-        base: [.502, .569, 0], l_left: [.502, .569, 0], l_right: [.502, .569, 0],
-        g_grimace: [.498, .548, 0], g_ouch: [.5, .536, 0], g_squish: [.5, .559, -.18],
-        x_tongue: [.498, .56, -.06], x_shock: [.501, .572, 0], x_laugh: [.502, .538, 0],
-        x_skeptic: [.503, .573, -.11], x_whistle: [.501, .576, 0], x_smug: [.5, .565, -.04],
-        x_cross: [.502, .589, 0], x_dizzy: [.497, .565, -.12],
-      };
-      const [mx, my, angle] = positions[key];
-      ctx.save();
-      ctx.translate(mx * 1024, my * 1024);
-      ctx.rotate(angle);
-      ctx.fillStyle = '#211e1d';
-      ctx.beginPath();
-      ctx.moveTo(-75, 11);
-      ctx.bezierCurveTo(-52, -1, -25, -16, -5, -3);
-      ctx.quadraticCurveTo(0, 2, 5, -3);
-      ctx.bezierCurveTo(25, -16, 52, -1, 75, 11);
-      ctx.bezierCurveTo(44, 19, 21, 11, 0, 7);
-      ctx.bezierCurveTo(-21, 11, -44, 19, -75, 11);
-      ctx.fill();
-      ctx.strokeStyle = '#6c59474d';
-      ctx.lineWidth = .8;
-      for (let x = -65; x < 65; x += 3) {
-        ctx.beginPath(); ctx.moveTo(x, 5); ctx.lineTo(x + (x < 0 ? -3 : 3), 12); ctx.stroke();
-      }
-      ctx.restore();
+      // Leave the original upper lip and mouth untouched. Painted-on facial
+      // features cannot follow the varied mouth shapes naturally.
       // Light, shaped jaw stubble instead of a painted solid beard.
       let seed = 127;
       const random = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
@@ -104,7 +80,7 @@ try {
         ctx.beginPath(); ctx.moveTo(u * 1024, v * 1024); ctx.lineTo(u * 1024 + dx, v * 1024 + 2.5); ctx.stroke();
       }
       return canvas.toDataURL('image/webp', .96).split(',')[1];
-    }, {data: input.toString('base64'), key});
+    }, {data: input.toString('base64')});
     await writeFile(resolve(root, 'public/faces', `${key}.webp`), Buffer.from(output, 'base64'));
     console.log(`Styled ${key}`);
   }

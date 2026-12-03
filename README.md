@@ -22,7 +22,7 @@ This repository contains my personal portfolio: a playful, scroll-animated site 
 - **Accessible alternatives:** keyboard surprise button, reduced-motion support, visible focus, static WebGL fallback, and no-JavaScript contact/project links.
 - **Tested deployment:** GitHub Actions builds the app, runs Playwright against the production output, and publishes that tested artifact to GitHub Pages.
 
-The character is a **stylized local approximation**, not an exact portrait. All fourteen expressions use consistent dark hair, warm skin, facial hair, and navy clothing. No reference photograph is uploaded to a generation service or included in the website.
+The character is a **stylized local approximation**, not an exact portrait. All fourteen expressions use consistent dark hair, warm skin, light jaw stubble, and navy clothing, with natural, unobstructed mouth expressions. No reference photograph is uploaded to a generation service or included in the website.
 
 ## Selected projects
 
