@@ -1,15 +1,31 @@
 {
   "name": "eswaramoorthy-portfolio",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "A frontend and mobile developer portfolio, built for the web.",
   "type": "module",
   "scripts": {
-    "dev": "node scripts/serve.mjs",
+    "dev": "vite --host 127.0.0.1 --port 4173 --strictPort",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort",
+    "lint": "tsc --noEmit",
     "test": "playwright test",
     "test:ui": "playwright test --ui"
   },
+  "dependencies": {
+    "react": "19.1.0",
+    "react-dom": "19.1.0"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.58.0"
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/vite": "4.1.14",
+    "@types/react": "19.1.0",
+    "@types/react-dom": "19.1.0",
+    "@vitejs/plugin-react": "5.0.4",
+    "tailwindcss": "4.1.14",
+    "typescript": "5.8.2",
+    "vite": "6.4.6"
+  },
+  "overrides": {
+    "tar": "8.1.0"
   }
 }
