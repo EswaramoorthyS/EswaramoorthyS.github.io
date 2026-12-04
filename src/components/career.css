@@ -44,9 +44,24 @@
   margin-top: 55px;
 }
 .career-timeline {
+  --marker-center: 10px;
+  position: relative;
   list-style: none;
   margin: 0;
   padding: 0;
+}
+.career-timeline::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: var(--marker-center);
+  left: 0;
+  width: 1px;
+  height: var(--rail-length, 0px);
+  background: color-mix(in srgb, var(--disc) 76%, var(--ink));
+  transform: scaleY(var(--rail-progress, 0));
+  transform-origin: top;
+  pointer-events: none;
 }
 .career-item {
   position: relative;
@@ -57,16 +72,26 @@
   padding-bottom: 0;
   border-left-color: transparent;
 }
+.career-item:last-child::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 1px;
+  height: var(--marker-center);
+  background: var(--line);
+}
 .career-marker {
   position: absolute;
+  z-index: 2;
   left: -5px;
-  top: 6px;
+  top: calc(var(--marker-center) - 4.5px);
   width: 9px;
   height: 9px;
   border-radius: 50%;
   background: var(--page);
   border: 1px solid var(--mute);
-  transition: background .25s, box-shadow .25s;
+  transition: background .25s, box-shadow .25s, scale .25s;
 }
 .career-item[data-experience-active='true'] > .career-marker {
   background: var(--disc);
@@ -141,15 +166,23 @@
 }
 /* Core content is always visible; only a newly reached role gets a small accent motion. */
 @media (prefers-reduced-motion: no-preference) {
+  .career-item[data-experience-active='true'] > .career-marker {
+    scale: 1.12;
+  }
+  .career-item {
+    --detail-shift: 10px;
+  }
   .career-item[data-experience-seen='true'] .career-details {
     animation: career-detail-in .4s ease-out both;
   }
   @keyframes career-detail-in {
     from {
-      transform: translateX(10px);
+      transform: translateX(var(--detail-shift));
+      opacity: .85;
     }
     to {
       transform: translateX(0);
+      opacity: 1;
     }
   }
 }
@@ -210,6 +243,7 @@
     margin-left: 5px;
   }
   .career-item {
+    --detail-shift: 5px;
     padding-left: 25px;
     padding-bottom: 42px;
   }
@@ -226,14 +260,6 @@
   .career-details li {
     font-size: 12px;
   }
-  @keyframes career-detail-in {
-    from {
-      transform: translateX(5px);
-    }
-    to {
-      transform: translateX(0);
-    }
-  }
 }
 @media (max-width: 389px) {
   .career-intro h2 {
@@ -244,6 +270,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .career-timeline::before {
+    display: none;
+  }
   .career-marker {
     transition: none;
   }

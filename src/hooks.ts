@@ -41,24 +41,41 @@ export function useTheme() {
     }, [dark]);
     return [dark, () => setDark(value => !value)] as const;
 }
-/** Scroll is native; only the artwork responds, with no React render on each frame. */
+const scrollTargets = '[data-scroll-scene], [data-scroll-reveal]';
+const clampProgress = (value: number) => Math.max(0, Math.min(1, value));
+
+/** Sample the native scroll once per frame and write only visual progress. */
 export function useScrollScenes() {
     useEffect(() => {
-        let scenes = [...document.querySelectorAll<HTMLElement>('[data-scroll-scene]')];
+        let scenes = [...document.querySelectorAll<HTMLElement>(scrollTargets)];
         const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const compact = window.matchMedia('(max-width: 767px)');
         let frame = 0;
         const update = () => {
             frame = 0;
             const viewport = window.innerHeight;
-            scenes.forEach(scene => {
-                const bounds = scene.getBoundingClientRect();
-                if (bounds.bottom < -viewport || bounds.top > viewport * 2)
-                    return;
-                const progress = Math.max(0, Math.min(1, (viewport - bounds.top) / (viewport + bounds.height)));
-                scene.style.setProperty('--progress', reduced.matches ? '0.5' : progress.toFixed(4));
-            });
+            const scrollTop = window.scrollY;
             const max = document.documentElement.scrollHeight - viewport;
-            document.documentElement.style.setProperty('--page-progress', `${max > 0 ? window.scrollY / max : 0}`);
+            const pageProgress = max > 0 ? clampProgress(scrollTop / max) : 0;
+            const measurements = scenes.map(scene => ({scene, bounds: scene.getBoundingClientRect()}));
+
+            for (const {scene, bounds} of measurements) {
+                if (scene.dataset.scrollScene === 'exit') {
+                    const start = Math.min(viewport * .13, bounds.top + scrollTop - 20);
+                    const exit = clampProgress((start - bounds.top) / Math.max(1, bounds.height * .8));
+                    scene.style.setProperty('--exit', reduced.matches ? '0' : exit.toFixed(4));
+                } else if (scene.hasAttribute('data-scroll-scene')) {
+                    const progress = clampProgress((viewport - bounds.top) / (viewport + bounds.height));
+                    scene.style.setProperty('--progress', reduced.matches ? '0.5' : progress.toFixed(4));
+                }
+                if (scene.hasAttribute('data-scroll-reveal')) {
+                    // Small artwork and touch viewports reach their final state sooner.
+                    const travel = Math.min(viewport * (compact.matches ? .29 : .43), bounds.height * .7);
+                    const entry = clampProgress((viewport * .94 - bounds.top) / Math.max(1, travel));
+                    scene.style.setProperty('--reveal', reduced.matches ? '1' : (entry * (2 - entry)).toFixed(4));
+                }
+            }
+            document.documentElement.style.setProperty('--page-progress', pageProgress.toFixed(4));
         };
         const schedule = () => { if (!frame)
             frame = requestAnimationFrame(update); };
@@ -66,13 +83,17 @@ export function useScrollScenes() {
         window.addEventListener('resize', schedule);
         reduced.addEventListener('change', schedule);
         const mutations = new MutationObserver(() => {
-            scenes = [...document.querySelectorAll<HTMLElement>('[data-scroll-scene]')];
+            scenes = [...document.querySelectorAll<HTMLElement>(scrollTargets)];
             schedule();
         });
-        mutations.observe(document.querySelector('.project-list')!, { childList: true });
+        const projects = document.querySelector('.project-list');
+        if (projects) mutations.observe(projects, { childList: true });
+        const layout = new ResizeObserver(schedule);
+        layout.observe(document.body);
         update();
         return () => {
             mutations.disconnect();
+            layout.disconnect();
             cancelAnimationFrame(frame);
             window.removeEventListener('scroll', schedule);
             window.removeEventListener('resize', schedule);

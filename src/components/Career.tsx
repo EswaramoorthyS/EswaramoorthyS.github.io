@@ -13,32 +13,50 @@ function useCareerProgress() {
         let frame = 0;
         const update = () => {
             frame = 0;
-            const target = window.innerHeight * .45;
+            const viewport = window.innerHeight;
+            const target = viewport * .45;
+            const bounds = roles.map(role => role.getBoundingClientRect());
+            const detailBounds = details.map(detail => detail.getBoundingClientRect());
+            const railLength = bounds[bounds.length - 1].top - bounds[0].top;
+            const railTravel = Math.max(0, Math.min(railLength, target - bounds[0].top - 10));
+            list.style.setProperty('--rail-length', `${railLength}px`);
+            list.style.setProperty('--rail-progress', String(railLength ? railTravel / railLength : 0));
+
             let closest: HTMLElement | undefined;
             let distance = Infinity;
-            roles.forEach((role, index) => {
-                const bounds = role.getBoundingClientRect();
-                const detailBounds = details[index].getBoundingClientRect();
+            bounds.forEach(({top, bottom, height}, index) => {
+                const role = roles[index];
+                const detail = detailBounds[index];
                 // Reveal the details themselves, not the earlier date/title above them.
-                if (detailBounds.top < window.innerHeight * .92 && detailBounds.bottom > 0) {
+                if (role.dataset.experienceSeen === 'false' && detail.top < viewport * .92 && detail.bottom > 0) {
                     role.dataset.experienceSeen = 'true';
                 }
-                if (bounds.top < window.innerHeight * .88 && bounds.bottom > 0) {
-                    const next = Math.abs(bounds.top + Math.min(bounds.height * .35, 100) - target);
+                if (top < viewport * .88 && bottom > 0) {
+                    const next = Math.abs(top + Math.min(height * .35, 100) - target);
                     if (next < distance) {
                         distance = next;
                         closest = role;
                     }
                 }
             });
-            roles.forEach(role => { role.dataset.experienceActive = String(role === closest); });
+            for (const role of roles) {
+                const active = String(role === closest);
+                if (role.dataset.experienceActive !== active) role.dataset.experienceActive = active;
+            }
         };
         const schedule = () => { if (!frame)
             frame = requestAnimationFrame(update); };
         window.addEventListener('scroll', schedule, { passive: true });
         window.addEventListener('resize', schedule);
+        const layout = new ResizeObserver(schedule);
+        layout.observe(document.body);
         update();
-        return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
+        return () => {
+            layout.disconnect();
+            cancelAnimationFrame(frame);
+            window.removeEventListener('scroll', schedule);
+            window.removeEventListener('resize', schedule);
+        };
     }, []);
     return ref;
 }

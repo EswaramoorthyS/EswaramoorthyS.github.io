@@ -12,6 +12,16 @@ async function reachRole(page, id) {
   });
 }
 
+async function scrollToViewportFraction(locator, fraction) {
+  await locator.evaluate((element, fraction) => {
+    window.scrollTo({top: scrollY + element.getBoundingClientRect().top - innerHeight * fraction, behavior: 'instant'});
+  }, fraction);
+}
+
+function progress(locator, property) {
+  return locator.evaluate((element, property) => Number(element.style.getPropertyValue(property)), property);
+}
+
 test('resume identifies Optum as current and keeps all seven roles accurately ordered', async ({page}) => {
   await open(page);
   await expect(page.locator('.hero-meta')).toContainText('Senior Full Stack Engineer');
@@ -31,6 +41,8 @@ test('resume identifies Optum as current and keeps all seven roles accurately or
 
 test('each experience becomes active and reveals its details as native scrolling reaches it', async ({page}) => {
   await open(page);
+  const timeline = page.locator('.career-timeline');
+  let previousProgress = 0;
   const ids = ['optum','infinite','lancesoft','market-simplified','mindset','fenfeo','freelance'];
   for (const id of ids) {
     await reachRole(page,id);
@@ -39,7 +51,12 @@ test('each experience becomes active and reveals its details as native scrolling
     await expect(item).toHaveAttribute('data-experience-seen','true');
     await expect(page.locator('[data-experience-active="true"]')).toHaveCount(1);
     await expect(item.locator('.career-details')).toBeVisible();
+    await expect.poll(() => progress(timeline, '--rail-progress')).toBeGreaterThan(previousProgress);
+    previousProgress = await progress(timeline, '--rail-progress');
   }
+  expect(previousProgress).toBe(1);
+  await scrollToViewportFraction(timeline, .65);
+  await expect.poll(() => progress(timeline, '--rail-progress')).toBe(0);
   const mode=await page.locator('.career-intro').evaluate(el=>getComputedStyle(el).position);
   expect(mode).toBe(page.viewportSize().width>=768?'sticky':'static');
 });
@@ -65,6 +82,9 @@ test('reduced motion keeps career details readable and removes timeline and conc
   expect(style).toEqual({animation:'none',transform:'none',opacity:'1'});
   await page.locator('#contribution-sentara').scrollIntoViewIfNeeded();
   expect(await page.locator('#contribution-sentara .contribution-device').evaluate(el=>getComputedStyle(el).transform)).toBe('none');
+  expect(await page.locator('.career-timeline').evaluate(el => getComputedStyle(el, '::before').display)).toBe('none');
+  expect(await page.locator('.visual-pharmacy .contribution-device-stage').evaluate(el => getComputedStyle(el).clipPath)).toBe('none');
+  await expect.poll(() => progress(page.locator('.contact-headline'), '--reveal')).toBe(1);
   await page.emulateMedia({reducedMotion:'no-preference'});
   await reachRole(page,'mindset');
   await expect(page.locator('#career-mindset').locator('..')).toHaveAttribute('data-experience-active','true');
@@ -81,9 +101,51 @@ test('professional work is separate from independent repositories and concepts a
   await expect(page.locator('#independent .project')).toHaveCount(3);
   await expect(page.locator('#independent')).toContainText('Independent work & experiments');
   await expect(page.getByRole('link',{name:'Related web-app demo'})).toHaveAttribute('href','https://camapp-91ca0.web.app/');
-  const before=await page.locator('#contribution-optum-rx .contribution-device').evaluate(el=>getComputedStyle(el).transform);
-  await page.locator('#contribution-optum-rx').evaluate(el=>window.scrollTo({top:scrollY+el.getBoundingClientRect().top-50,behavior:'instant'}));
-  await expect.poll(()=>page.locator('#contribution-optum-rx .contribution-device').evaluate(el=>getComputedStyle(el).transform)).not.toBe(before);
+  const art = page.locator('#contribution-optum-rx .contribution-visual');
+  const phone = art.locator('.contribution-device-stage');
+  const clip = () => phone.evaluate(el => getComputedStyle(el).clipPath);
+  await scrollToViewportFraction(art, .88);
+  await expect.poll(() => progress(art, '--reveal')).toBeGreaterThan(0);
+  expect(await progress(art, '--reveal')).toBeLessThan(1);
+  const enteringClip = await clip();
+  expect(enteringClip).toMatch(/^inset\(/);
+  await scrollToViewportFraction(art, .35);
+  await expect.poll(() => progress(art, '--reveal')).toBe(1);
+  expect(await clip()).not.toBe(enteringClip);
+  await expect(art.locator('.callout-second')).toHaveCSS('opacity', '1');
+});
+
+test('hero highlight, project depth, and contact underline follow native scroll', async ({page}) => {
+  await open(page);
+  const headline = page.locator('.headline-wrap');
+  const marker = headline.locator('.marker');
+  const heroHighlight = () => marker.evaluate(el => getComputedStyle(el).backgroundImage);
+  await expect.poll(() => progress(headline, '--exit')).toBe(0);
+  const startHighlight = await heroHighlight();
+  await scrollToViewportFraction(headline, 0);
+  await expect.poll(heroHighlight).not.toBe(startHighlight);
+
+  const camera = page.locator('#project-camera');
+  const foreground = camera.locator('.camera-frame');
+  const depth = () => foreground.evaluate(el => getComputedStyle(el).translate);
+  await scrollToViewportFraction(camera, .8);
+  await expect.poll(() => progress(camera, '--progress')).toBeGreaterThan(0);
+  const startDepth = await depth();
+  await scrollToViewportFraction(camera, .2);
+  await expect.poll(depth).not.toBe(startDepth);
+
+  const contact = page.locator('.contact-headline');
+  const underline = () => contact.locator('.serif-word').evaluate(el => getComputedStyle(el, '::after').transform);
+  await scrollToViewportFraction(contact, .9);
+  await expect.poll(() => progress(contact, '--reveal')).toBeGreaterThan(0);
+  const startStroke = await underline();
+  await contact.focus();
+  await expect.poll(underline).not.toBe(startStroke);
+  const focusedStroke = await underline();
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await expect.poll(() => progress(contact, '--reveal')).toBe(1);
+  await expect.poll(underline).toBe(focusedStroke);
+  await expect(foreground).toHaveCSS('translate', 'none');
 });
 
 test('additional contributions expand with keyboard without invented dates or external code links', async ({page}) => {

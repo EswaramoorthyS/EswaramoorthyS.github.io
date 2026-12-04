@@ -29,7 +29,6 @@
   align-items: center;
   gap: 8%;
   margin-top: 85px;
-  --progress: .5;
 }
 .contribution:first-child {
   margin-top: 0;
@@ -107,6 +106,7 @@
   color: var(--mute);
 }
 .contribution-visual {
+  --progress: .5;
   position: relative;
   min-width: 0;
   isolation: isolate;
@@ -160,7 +160,11 @@
   border: 2px solid #777d84;
   box-shadow: 0 26px 40px #18252f35;
   overflow: hidden;
-  transform: translateY(calc((var(--progress) - .5) * -58px)) rotate(calc(-9deg + var(--progress) * 14deg));
+  transform: translateY(calc((var(--progress) - .5) * var(--phone-travel, -58px))) rotate(calc(-9deg + var(--progress) * 14deg));
+}
+.contribution-device-stage {
+  position: absolute;
+  inset: 0;
 }
 .contribution-device::before {
   content: '';
@@ -315,7 +319,7 @@
   align-items: center;
   font-size: 8px;
   line-height: 1.55;
-  transform: translateY(calc((var(--progress) - .5) * 28px)) rotate(-5deg);
+  transform: translateY(calc((var(--progress) - .5) * var(--callout-travel, 28px))) rotate(-5deg);
 }
 .callout-symbol {
   font-size: 25px;
@@ -329,7 +333,7 @@
   gap: 18px;
   align-items: center;
   font-size: 7px;
-  transform: translateY(calc((var(--progress) - .5) * -28px)) rotate(5deg);
+  transform: translateY(calc((.5 - var(--progress)) * var(--callout-travel, 28px))) rotate(5deg);
 }
 .callout-second > span:last-child {
   border: 1px solid #4c675655;
@@ -337,6 +341,34 @@
   height: 14px;
   border-radius: 50%;
   text-align: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contribution-visual {
+    --lift: 12px;
+  }
+  .visual-pharmacy {
+    --lift: 24px;
+    --callout-travel: 44px;
+  }
+  .contribution-device-stage {
+    opacity: calc(.72 + var(--reveal, 1) * .28);
+    transform: translateY(calc((1 - var(--reveal, 1)) * var(--lift)));
+  }
+  .visual-pharmacy .contribution-device-stage {
+    /* Clip the phone and its shadow together; the caption stays on the card. */
+    clip-path: inset(-40px -40px calc((1 - var(--reveal, 1)) * 70% - 44px) -40px);
+  }
+  .contribution-callout {
+    --callout-reveal: clamp(0, (var(--reveal, 1) - var(--entrance-delay)) / (1 - var(--entrance-delay)), 1);
+    opacity: calc(.48 + var(--callout-reveal) * .52);
+    translate: 0 calc((1 - var(--callout-reveal)) * var(--lift));
+  }
+  .callout-first {
+    --entrance-delay: .16;
+  }
+  .callout-second {
+    --entrance-delay: .32;
+  }
 }
 .additional-work {
   display: grid;
@@ -502,6 +534,11 @@
   .contribution .contribution-visual {
     order: 1;
     aspect-ratio: .95;
+    --phone-travel: -28px;
+  }
+  .contribution-visual, .visual-pharmacy {
+    --lift: 10px;
+    --callout-travel: 16px;
   }
   .contribution-copy h3 {
     font-size: 38px;
