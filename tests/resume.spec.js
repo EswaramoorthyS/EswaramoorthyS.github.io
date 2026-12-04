@@ -156,10 +156,42 @@ test('additional contributions expand with keyboard without invented dates or ex
     await summary.focus();await page.keyboard.press('Enter');
     await expect(details).toHaveAttribute('open','');
     await expect(details.locator('.additional-work-body')).toBeVisible();
+    await expect.poll(() => summary.locator('.detail-toggle').evaluate(el => new DOMMatrix(getComputedStyle(el, '::after').transform).b)).toBe(0);
     await expect(details.locator('time,a')).toHaveCount(0);
     await page.keyboard.press('Enter');
     await expect(details).not.toHaveAttribute('open','');
   }
+});
+
+test('Optum concept workflow plays, skips, and respects reduced motion', async ({page}) => {
+  await open(page);
+  const preview = page.locator('#contribution-optum-rx');
+  const illustration = preview.getByRole('img');
+  const progressStatus = preview.getByRole('status', {name:'Workflow progress'});
+  const play = preview.getByRole('button', {name:'Play workflow'});
+  await expect(illustration).toHaveAccessibleName(/conceptual.*not a product screenshot/i);
+  await expect(progressStatus).toHaveText('Three steps, from order to delivery.');
+  await play.focus();
+  await page.keyboard.press('Enter');
+  await expect(progressStatus).toHaveText('1 / 3 · Order received');
+  await expect(progressStatus).toHaveText('2 / 3 · In progress');
+  await expect(progressStatus).toHaveText('3 / 3 · On its way');
+  const replay = preview.getByRole('button', {name:'Replay workflow'});
+  await expect(replay).toBeFocused();
+  await page.keyboard.press('Enter');
+  await preview.getByRole('button', {name:'Skip to result'}).click();
+  await expect(progressStatus).toHaveText('3 / 3 · On its way');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await replay.click();
+  await expect(progressStatus).toHaveText('3 / 3 · On its way');
+  await expect(preview.getByRole('button', {name:'Skip to result'})).toHaveCount(0);
+  const currentStep = preview.locator('[data-step="current"]');
+  await expect(currentStep).toHaveText('On its way');
+  expect(await currentStep.evaluate(el => {
+    const row = el.getBoundingClientRect();
+    const frame = el.closest('.contribution-device').getBoundingClientRect();
+    return row.top >= frame.top && row.bottom < frame.bottom;
+  })).toBe(true);
 });
 
 test('skills education languages and profiles match curated resume without public phone or source JSON', async ({page}) => {

@@ -168,9 +168,16 @@ test('dark mode changes palette and persists across reload', async ({page}) => {
 test('filters show accurate repository projects and remain scroll animated after restoring', async ({page}) => {
   await open(page);
   const filter = page.getByRole('group', {name:'Filter projects'});
-  await filter.getByRole('button',{name:'Mobile',exact:true}).click();
+  const indicator = () => filter.evaluate(el => getComputedStyle(el, '::before').transform);
+  const initial = await indicator();
+  const mobile = filter.getByRole('button',{name:'Mobile',exact:true});
+  await mobile.focus();
+  await page.keyboard.press('Enter');
+  await expect(mobile).toBeFocused();
+  await expect(mobile).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(indicator).not.toBe(initial);
   await expect(page.locator('.project')).toHaveCount(1);
-  await expect(page.getByRole('status')).toHaveText('Showing 1 mobile project.');
+  await expect(page.locator('.project-list').getByRole('status')).toHaveText('Showing 1 mobile project.');
   await expect(page.locator('#project-native')).toBeVisible();
   await filter.getByRole('button',{name:'Web',exact:true}).click();
   await expect(page.locator('.project')).toHaveCount(2);
@@ -178,18 +185,30 @@ test('filters show accurate repository projects and remain scroll animated after
   await expect(page.locator('.project')).toHaveCount(3);
   await page.locator('#project-native').scrollIntoViewIfNeeded();
   await expect.poll(async () => page.locator('#project-native').evaluate(el => el.style.getPropertyValue('--progress'))).not.toBe('');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await filter.getByRole('button',{name:'Web',exact:true}).click();
+  expect(await filter.evaluate(el => getComputedStyle(el, '::before').transitionDuration)).toBe('0s');
+  expect(await page.locator('.project-list').evaluate(el => el.getAnimations({subtree: true}).length)).toBe(0);
 });
 
 test('copy email handles success and denial truthfully', async ({page,context}) => {
   await context.grantPermissions(['clipboard-read','clipboard-write']);
   await open(page);
-  const button = page.locator('.copy-email');
-  await button.click();
-  await expect(button).toContainText('Copied!');
+  const button = page.getByRole('button', {name:'Copy email'});
+  const feedback = page.locator('#contact').getByRole('status');
+  const width = () => button.evaluate(el => el.getBoundingClientRect().width);
+  const initialWidth = await width();
+  await button.focus();
+  await page.keyboard.press('Enter');
+  await expect(feedback).toHaveText('Copied!');
+  await expect(button.locator('.copy-check')).toBeAttached();
+  expect(await width()).toBe(initialWidth);
   expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('smeswaramoorthy@gmail.com');
   await page.evaluate(() => Object.defineProperty(navigator.clipboard,'writeText',{configurable:true,value:()=>Promise.reject(new Error('Denied'))}));
   await button.click();
-  await expect(button).toContainText('Use the email link');
+  await expect(feedback).toHaveText('Use the email link');
+  await expect(button.locator('.copy-check')).toHaveCount(0);
+  expect(await width()).toBe(initialWidth);
 });
 
 test('internal links work and outbound repository links are safe', async ({page}) => {

@@ -1,4 +1,4 @@
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FaceCanvas, type Mood } from './face/FaceCanvas';
 import { faces } from './face/content';
 import { useFitHeadline, useScrollScenes, useTheme } from './hooks';
@@ -55,31 +55,129 @@ const projects = [
     { id: 'native', name: 'A native first impression.', category: 'Small screen. Thoughtful details.', description: 'An exploration of the first few moments in an app. Login, OTP verification, and list screens, built with React Native.', tags: ['React Native', 'Mobile UI', 'JavaScript'], repo: 'reactNative_sample', type: 'mobile', preview: null },
     { id: 'camera', name: 'Through a different lens.', category: 'A little browser curiosity.', description: 'A camera experiment using React and react-webcam. Exploring the space between a browser API and something you can actually use.', tags: ['React', 'react-webcam', 'Browser APIs'], repo: 'videoCameraReact', type: 'web', preview: CameraPreview },
 ] as const;
+const projectFilters = [['all', 'All work'], ['web', 'Web'], ['mobile', 'Mobile']] as const;
+type ProjectFilter = typeof projectFilters[number][0];
+
 const Work = memo(function Work() {
-    const [filter, setFilter] = useState('all');
+    const [filter, setFilter] = useState<ProjectFilter>('all');
     const listRef = useRef<HTMLDivElement>(null);
-    const selectFilter = (next: string) => {
+    const previousPositions = useRef<Map<string, number> | null>(null);
+
+    useLayoutEffect(() => {
+        const before = previousPositions.current;
+        previousPositions.current = null;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!before || !listRef.current || reducedMotion.matches) return;
+
+        const cards = Array.from(listRef.current.querySelectorAll<HTMLElement>('.project'));
+        const positions = cards.map(card => card.getBoundingClientRect());
+        const animations: Animation[] = [];
+        cards.forEach((card, index) => {
+            const { top, bottom } = positions[index];
+            if (top >= innerHeight || bottom <= 0) return;
+            const oldTop = before.get(card.id);
+            const offset = oldTop === undefined ? 12 : Math.max(-32, Math.min(32, oldTop - top));
+            if (!offset) return;
+            // Keep the measured scroll-scene bounds steady while its contents settle.
+            for (const layer of card.children) {
+                animations.push(layer.animate([
+                    { translate: `0 ${offset}px`, opacity: oldTop === undefined ? .75 : 1 },
+                    { translate: '0 0', opacity: 1 },
+                ], { duration: 210, easing: 'cubic-bezier(.2,.75,.25,1)' }));
+            }
+        });
+        const cancel = () => animations.forEach(animation => animation.cancel());
+        reducedMotion.addEventListener('change', cancel);
+        return () => {
+            cancel();
+            reducedMotion.removeEventListener('change', cancel);
+        };
+    }, [filter]);
+
+    const selectFilter = (next: ProjectFilter) => {
+        if (next === filter) return;
+        const list = listRef.current;
+        const cards = Array.from(list?.querySelectorAll<HTMLElement>('.project') ?? []);
+        previousPositions.current = new Map(cards.map(card => [card.id, card.getBoundingClientRect().top]));
         setFilter(next);
-        if (listRef.current && listRef.current.getBoundingClientRect().top < 0)
-            listRef.current.scrollIntoView({ behavior: 'instant', block: 'start' });
+        if (list && list.getBoundingClientRect().top < 0) {
+            list.scrollIntoView({ behavior: 'instant', block: 'start' });
+        }
     };
-    return <section id="independent" className="work-section independent-section" aria-labelledby="independent-heading"><div className="section-heading"><div><p className="section-note">Independent work & experiments</p><h2 id="independent-heading">Room to<br /><span className="serif-word">explore.</span></h2></div><div className="work-intro"><p>Personal projects, small experiments,<br />and a little curiosity outside the day job.</p><div className="project-filters" role="group" aria-label="Filter projects">{[['all', 'All work'], ['web', 'Web'], ['mobile', 'Mobile']].map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => selectFilter(value)}>{label}{value === 'all' ? <span>03</span> : null}</button>)}</div></div></div><div ref={listRef} className="project-list"><p className="sr-only" role="status">Showing {filter === 'all' ? 'all 3 projects' : filter === 'web' ? '2 web projects' : '1 mobile project'}.</p>{projects.filter(project => filter === 'all' || project.type === filter).map(project => <article key={project.id} id={`project-${project.id}`} className={`project project-${project.id}`} data-scroll-scene><div className="project-copy"><span className="project-category">{project.category}</span><h3>{project.name}</h3><p>{project.description}</p><div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div><a className="project-repo" href={`${GITHUB}/${project.repo}`} target="_blank" rel="noopener noreferrer">Explore the code <Arrow diagonal/></a>{project.id === 'camera' ? <a className="demo-link" href="https://camapp-91ca0.web.app/" target="_blank" rel="noopener noreferrer">Related web-app demo <Arrow diagonal /></a> : null}</div><a className={`project-art art-${project.id}`} href={`${GITHUB}/${project.repo}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.name} source code on GitHub`}><span className="art-label">{project.type === 'mobile' ? 'Built for the smaller screen' : 'Made for the browser'}</span><span className="art-open"><Arrow diagonal/></span>{project.preview ? <project.preview /> : <><span className="native-art-word" aria-hidden="true">hello,<br />again.</span><div className="phone-pair"><AuthPhone /><AuthPhone otp/></div></>}<span className="art-disclosure">Interface illustration, not a product screenshot</span></a></article>)}</div><a className="more-work" href={`${GITHUB}?tab=repositories`} target="_blank" rel="noopener noreferrer">There’s more in the making.<span>Find it on GitHub <Arrow diagonal/></span></a></section>;
+    return <section id="independent" className="work-section independent-section" aria-labelledby="independent-heading">
+      <div className="section-heading">
+        <div><p className="section-note">Independent work & experiments</p><h2 id="independent-heading">Room to<br /><span className="serif-word">explore.</span></h2></div>
+        <div className="work-intro">
+          <p>Personal projects, small experiments,<br />and a little curiosity outside the day job.</p>
+          <div className="project-filters" role="group" aria-label="Filter projects" data-filter={filter}>
+            {projectFilters.map(([value, label]) => <button key={value} type="button" aria-pressed={filter === value} onClick={() => selectFilter(value)}>{label}{value === 'all' ? <span>03</span> : null}</button>)}
+          </div>
+        </div>
+      </div>
+      <div ref={listRef} className="project-list">
+        <p className="sr-only" role="status">Showing {filter === 'all' ? 'all 3 projects' : filter === 'web' ? '2 web projects' : '1 mobile project'}.</p>
+        {projects.filter(project => filter === 'all' || project.type === filter).map(project => (
+          <article key={project.id} id={`project-${project.id}`} className={`project project-${project.id}`} data-scroll-scene>
+            <div className="project-copy">
+              <span className="project-category">{project.category}</span>
+              <h3>{project.name}</h3>
+              <p>{project.description}</p>
+              <div className="project-tags">{project.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+              <a className="project-repo" href={`${GITHUB}/${project.repo}`} target="_blank" rel="noopener noreferrer">Explore the code <Arrow diagonal/></a>
+              {project.id === 'camera' ? <a className="demo-link" href="https://camapp-91ca0.web.app/" target="_blank" rel="noopener noreferrer">Related web-app demo <Arrow diagonal /></a> : null}
+            </div>
+            <a className={`project-art art-${project.id}`} href={`${GITHUB}/${project.repo}`} target="_blank" rel="noopener noreferrer" aria-label={`View ${project.name} source code on GitHub`}>
+              <span className="art-label">{project.type === 'mobile' ? 'Built for the smaller screen' : 'Made for the browser'}</span>
+              <span className="art-open"><Arrow diagonal/></span>
+              {project.preview ? <project.preview /> : <><span className="native-art-word" aria-hidden="true">hello,<br />again.</span><div className="phone-pair"><AuthPhone /><AuthPhone otp/></div></>}
+              <span className="art-disclosure">Interface illustration, not a product screenshot</span>
+            </a>
+          </article>
+        ))}
+      </div>
+      <a className="more-work" href={`${GITHUB}?tab=repositories`} target="_blank" rel="noopener noreferrer">There’s more in the making.<span>Find it on GitHub <Arrow diagonal/></span></a>
+    </section>;
 });
 function Contact() {
-    const [status, setStatus] = useState('Copy email');
+    const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
     const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-    const copy = async () => {
+    const request = useRef(0);
+    useEffect(() => () => {
+        request.current += 1;
         clearTimeout(timeout.current);
+    }, []);
+    const copy = async () => {
+        const current = ++request.current;
+        clearTimeout(timeout.current);
+        let result: 'copied' | 'error';
         try {
             await navigator.clipboard.writeText(EMAIL);
-            setStatus('Copied!');
+            result = 'copied';
         }
         catch {
-            setStatus('Use the email link');
+            result = 'error';
         }
-        timeout.current = setTimeout(() => setStatus('Copy email'), 3500);
+        if (current !== request.current) return;
+        setStatus(result);
+        timeout.current = setTimeout(() => setStatus('idle'), 3500);
     };
-    return <section id="contact" className="contact-section" aria-labelledby="contact-heading" data-scroll-scene><div className="contact-topline"><span>Good things start with a conversation.</span><span aria-hidden="true">✳</span></div><a className="contact-headline" href={`mailto:${EMAIL}`} data-scroll-reveal><h2 id="contact-heading">Have a good<br /><span className="serif-word">feeling?</span></h2><span className="contact-arrow"><Arrow diagonal/></span></a><div className="contact-baseline"><div><p>Let’s make something worth using.</p><a className="email-link" href={`mailto:${EMAIL}`}>{EMAIL}</a></div><button className="copy-email" type="button" onClick={copy} aria-live="polite">{status}<span aria-hidden="true">⧉</span></button></div></section>;
+    const feedback = status === 'copied' ? 'Copied!' : status === 'error' ? 'Use the email link' : '';
+    return <section id="contact" className="contact-section" aria-labelledby="contact-heading" data-scroll-scene>
+      <div className="contact-topline"><span>Good things start with a conversation.</span><span aria-hidden="true">✳</span></div>
+      <a className="contact-headline" href={`mailto:${EMAIL}`} data-scroll-reveal>
+        <h2 id="contact-heading">Have a good<br /><span className="serif-word">feeling?</span></h2><span className="contact-arrow"><Arrow diagonal/></span>
+      </a>
+      <div className="contact-baseline">
+        <div><p>Let’s make something worth using.</p><a className="email-link" href={`mailto:${EMAIL}`}>{EMAIL}</a></div>
+        <button className="copy-email" type="button" onClick={copy} aria-label="Copy email">
+          <span className="copy-email-label" aria-hidden="true">{feedback || 'Copy email'}</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            {status === 'copied' ? <path className="copy-check" pathLength="1" d="m4 10 4 4 8-8"/> : <path d="M7 7h9v9H7zM4 12V4h8"/>}
+          </svg>
+        </button>
+        <span className="sr-only" role="status">{feedback}</span>
+      </div>
+    </section>;
 }
 export default function App() {
     const [dark, toggle] = useTheme();

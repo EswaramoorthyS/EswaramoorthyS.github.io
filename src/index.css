@@ -601,23 +601,54 @@ a:focus-visible,button:focus-visible {
   margin-bottom: 28px;
 }
 .project-filters {
-  display: flex;
-  gap: 7px;
+  --filter-gap: 4px;
+  --filter-index: 0;
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--filter-gap);
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  padding: var(--filter-gap);
+}
+.project-filters[data-filter='web'] {
+  --filter-index: 1;
+}
+.project-filters[data-filter='mobile'] {
+  --filter-index: 2;
+}
+.project-filters::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: var(--filter-gap) auto var(--filter-gap) var(--filter-gap);
+  width: calc((100% - 4 * var(--filter-gap)) / 3);
+  border-radius: inherit;
+  background: var(--disc);
+  transform: translateX(calc(var(--filter-index) * (100% + var(--filter-gap))));
+  transition: transform .22s cubic-bezier(.2,.75,.25,1);
+  pointer-events: none;
 }
 .project-filters button {
-  border: 1px solid var(--line);
   background: none;
   font-size: 11px;
-  padding: 9px 17px;
+  padding: 9px 13px;
   border-radius: 40px;
   display: flex;
   align-items: center;
-  gap: 15px;
+  justify-content: center;
+  white-space: nowrap;
+  gap: 7px;
 }
 .project-filters button[aria-pressed='true'] {
-  background: var(--ink);
-  color: var(--page);
-  border-color: var(--ink);
+  color: #fff;
+}
+@media (forced-colors: active) {
+  .project-filters button[aria-pressed='true'] {
+    outline: 1px solid ButtonText;
+    outline-offset: -2px;
+  }
 }
 .project-filters button>span {
   font-size: 9px;
@@ -1403,8 +1434,29 @@ a:focus-visible,button:focus-visible {
   font-size: 10px;
   padding: 10px 0 10px 15px;
 }
-.copy-email>span {
-  font-size: 18px;
+.copy-email-label {
+  min-inline-size: 17ch;
+  text-align: end;
+  white-space: nowrap;
+}
+.copy-email > svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.copy-check {
+  stroke: var(--sun);
+  stroke-dasharray: 1;
+  animation: copy-check-in .24s ease-out both;
+}
+@keyframes copy-check-in {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
 .contact-section a:focus-visible,.contact-section button:focus-visible {
   outline-color: var(--sun);
@@ -2177,12 +2229,8 @@ a:focus-visible,button:focus-visible {
     font-size: 12px;
     margin-bottom: 23px;
   }
-  .project-filters {
-    gap: 7px;
-  }
   .project-filters button {
-    padding: 8px 18px;
-    font-size: 11px;
+    padding: 8px 10px;
   }
   .project {
     display: flex;
@@ -2468,8 +2516,9 @@ a:focus-visible,button:focus-visible {
     padding: 8px 0;
     white-space: nowrap;
   }
-  .copy-email>span {
-    font-size: 15px;
+  .copy-email > svg {
+    width: 15px;
+    height: 15px;
   }
   .site-footer {
     padding: 40px 5% 23px;
