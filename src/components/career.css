@@ -1,0 +1,254 @@
+.career-section {
+  display: grid;
+  grid-template-columns: .85fr 1.15fr;
+  align-items: start;
+  gap: 12%;
+  padding: 105px 5%;
+  background: var(--field);
+  border-block: 1px solid var(--line);
+  scroll-margin-top: 0;
+}
+.career-intro {
+  position: sticky;
+  top: 55px;
+}
+.career-intro h2 {
+  font-size: clamp(58px, 6.7vw, 100px);
+  font-weight: 600;
+  line-height: .99;
+  letter-spacing: -.06em;
+}
+.career-intro > p:not(.section-note) {
+  font-size: 13px;
+  line-height: 1.95;
+  color: var(--mute);
+  max-width: 300px;
+  margin-top: 28px;
+}
+.career-current-link {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 500;
+  margin-top: 27px;
+}
+.career-current-link > span {
+  font-size: 23px;
+  color: var(--disc);
+}
+.career-note {
+  display: block;
+  font: italic 20px/1.4 var(--serif);
+  color: var(--mute);
+  margin-top: 55px;
+}
+.career-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.career-item {
+  position: relative;
+  padding: 0 0 56px 34px;
+  border-left: 1px solid var(--line);
+}
+.career-item:last-child {
+  padding-bottom: 0;
+  border-left-color: transparent;
+}
+.career-marker {
+  position: absolute;
+  left: -5px;
+  top: 6px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--page);
+  border: 1px solid var(--mute);
+  transition: background .25s, box-shadow .25s;
+}
+.career-item[data-experience-active='true'] > .career-marker {
+  background: var(--disc);
+  border-color: var(--disc);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--disc) 12%, transparent);
+}
+.career-date {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  font-size: 10px;
+  color: var(--mute);
+  margin-bottom: 15px;
+}
+.career-current-badge {
+  padding: 3px 8px;
+  border-radius: 30px;
+  border: 1px solid var(--line);
+  font-size: 9px;
+  color: var(--ink);
+}
+.career-role h3 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  line-height: 1.12;
+  letter-spacing: -.9px;
+  font-weight: 600;
+}
+.career-company {
+  font-size: 13px;
+  margin-top: 12px;
+  font-weight: 550;
+  line-height: 1.65;
+}
+.career-company a {
+  display: inline;
+}
+.career-company a > span {
+  font-size: 12px;
+  margin-left: 9px;
+}
+.career-company a:hover {
+  color: var(--disc);
+}
+.career-assignment {
+  font-size: 11px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+.career-location {
+  font-size: 10px;
+  color: var(--mute);
+  margin-top: 6px;
+}
+.career-details {
+  margin-top: 21px;
+}
+.career-details ul {
+  margin: 0;
+  padding-left: 15px;
+}
+.career-details li {
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--mute);
+  padding-left: 4px;
+  margin-top: 8px;
+}
+.career-details li::marker {
+  color: var(--mute);
+  font-size: 8px;
+}
+/* Core content is always visible; only a newly reached role gets a small accent motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .career-item[data-experience-seen='true'] .career-details {
+    animation: career-detail-in .4s ease-out both;
+  }
+  @keyframes career-detail-in {
+    from {
+      transform: translateX(10px);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+@media (max-width: 959px) {
+  .career-section {
+    gap: 8%;
+    padding-block: 80px;
+  }
+  .career-intro {
+    top: 35px;
+  }
+  .career-intro h2 {
+    font-size: 64px;
+  }
+  .career-intro > p:not(.section-note) {
+    font-size: 12px;
+  }
+  .career-role h3 {
+    font-size: 26px;
+  }
+  .career-company {
+    font-size: 12px;
+  }
+  .career-item {
+    padding-left: 27px;
+  }
+  .career-details li {
+    font-size: 11px;
+  }
+}
+@media (max-width: 767px) {
+  .career-section {
+    display: block;
+    padding: 65px 5%;
+  }
+  .career-intro {
+    position: static;
+    margin-bottom: 45px;
+  }
+  .career-intro h2 {
+    font-size: 65px;
+    max-width: 340px;
+  }
+  .career-intro h2 br {
+    display: none;
+  }
+  .career-intro > p:not(.section-note) {
+    max-width: 440px;
+    margin-top: 23px;
+  }
+  .career-current-link {
+    margin-top: 19px;
+  }
+  .career-note {
+    display: none;
+  }
+  .career-timeline {
+    margin-left: 5px;
+  }
+  .career-item {
+    padding-left: 25px;
+    padding-bottom: 42px;
+  }
+  .career-date {
+    gap: 8px;
+    font-size: 10px;
+  }
+  .career-role h3 {
+    font-size: 27px;
+  }
+  .career-details {
+    margin-top: 17px;
+  }
+  .career-details li {
+    font-size: 12px;
+  }
+  @keyframes career-detail-in {
+    from {
+      transform: translateX(5px);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+@media (max-width: 389px) {
+  .career-intro h2 {
+    font-size: 57px;
+  }
+  .career-role h3 {
+    font-size: 25px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .career-marker {
+    transition: none;
+  }
+  .career-details {
+    animation: none !important;
+    transform: none !important;
+  }
+}
