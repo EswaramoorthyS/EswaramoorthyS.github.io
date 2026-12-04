@@ -14,6 +14,8 @@ jobs:
     name: Desktop, tablet, and mobile
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      pages-artifact-id: ${{ steps.upload-pages.outputs.artifact_id }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -30,10 +32,13 @@ jobs:
         run: npm run build
       - name: Run Playwright verification
         run: npm test
-      - name: Upload verified production website
-        uses: actions/upload-artifact@v4
+      # Prepare Pages in the upstream job, not immediately before deploy-pages.
+      # A downstream job verifies this exact archive before publication.
+      - name: Upload verified Pages website
+        id: upload-pages
+        uses: actions/upload-pages-artifact@v4
         with:
-          name: production-website
+          name: github-pages
           path: dist/
           retention-days: 3
       - name: Upload browser report and screenshots
@@ -46,9 +51,64 @@ jobs:
             test-results/
           retention-days: 14
 
+  pages-artifact:
+    name: Verify GitHub Pages artifact
+    needs: playwright
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    steps:
+      - name: Wait for the uploaded artifact to appear in the workflow run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT_ID: ${{ needs.playwright.outputs.pages-artifact-id }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_ARTIFACT_ID" =~ ^[0-9]+$ ]]; then
+            echo '::error::The Pages upload did not return an artifact ID.'
+            exit 1
+          fi
+
+          for attempt in {1..6}; do
+            if artifact_ids=$(gh api --paginate "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+              --jq '.artifacts[] | select(.name == "github-pages" and .expired == false) | .id') &&
+              [[ "$artifact_ids" == "$EXPECTED_ARTIFACT_ID" ]]; then
+              echo "Found Pages artifact ${EXPECTED_ARTIFACT_ID}."
+              exit 0
+            fi
+            if [[ "$attempt" -lt 6 ]]; then
+              sleep 5
+            fi
+          done
+
+          echo "::error::Expected exactly one unexpired github-pages artifact with ID ${EXPECTED_ARTIFACT_ID}."
+          exit 1
+      - name: Download the exact Pages archive
+        uses: actions/download-artifact@v4
+        with:
+          artifact-ids: ${{ needs.playwright.outputs.pages-artifact-id }}
+          path: _pages
+          merge-multiple: true
+      - name: Validate Pages archive contents
+        run: |
+          set -euo pipefail
+          test -s _pages/artifact.tar
+          tar -tf _pages/artifact.tar > _pages/contents.txt
+          if ! grep -Fxq './index.html' _pages/contents.txt ||
+            [[ "$(grep -Ec '^\./faces/[^/]+\.webp$' _pages/contents.txt)" -ne 14 ]]; then
+            echo '::error::The Pages archive must contain index.html and all 14 mascot textures.'
+            exit 1
+          fi
+          if grep -Eq '(^|/)(src|node_modules|tests|\.git)(/|$)' _pages/contents.txt; then
+            echo '::error::Development files must not be published.'
+            exit 1
+          fi
+          echo 'Pages archive contents verified.'
+
   deploy:
     name: Deploy to GitHub Pages
-    needs: playwright
+    needs: pages-artifact
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -63,19 +123,10 @@ jobs:
       group: github-pages
       cancel-in-progress: false
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-      - name: Download verified production website
-        uses: actions/download-artifact@v4
-        with:
-          name: production-website
-          path: _site
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: _site
-      - name: Deploy to GitHub Pages
+      - name: Deploy verified GitHub Pages archive
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages

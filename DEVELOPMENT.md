@@ -84,7 +84,7 @@ Fonts load from Fontshare and Google Fonts with system fallbacks. There are no a
 
 Set **Settings → Pages → Source** to **GitHub Actions**.
 
-**Verify and deploy portfolio** type-checks and builds the app, then runs Playwright against the production preview. It uploads that exact `dist/` artifact; the deployment job downloads it and publishes it only after successful `main` verification. PRs test/build but do not deploy. Manual dispatch on `main` is supported.
+**Verify and deploy portfolio** type-checks and builds the app, then runs Playwright against the production preview and uploads the tested `dist/` as a Pages archive. **Verify GitHub Pages artifact** checks that the upload is visible to the workflow, downloads it by ID, and checks its contents. PRs run both checks; only `main` can publish the verified archive. Manual dispatch on `main` is supported.
 
 The deployed artifact contains only the compiled site, local faces, assets, and the legacy redirect. Source code, tests, dependencies, and reports are not published. After merging, wait for **Deploy to GitHub Pages** to succeed. Environment approval may be required by repository settings.
 
