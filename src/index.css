@@ -277,8 +277,9 @@ a:focus-visible,button:focus-visible {
   font-size: 13vw;
 }
 .headline .marker {
+  --marker-top: calc(54% + var(--exit, 0) * 33%);
   padding-inline: .015em;
-  background: linear-gradient(transparent 54%,var(--sun) 54%,var(--sun) 92%,transparent 92%);
+  background: linear-gradient(transparent var(--marker-top), var(--sun) var(--marker-top) 92%, transparent 92%);
 }
 .headline-stop {
   margin-left: -.04em;
@@ -1311,7 +1312,22 @@ a:focus-visible,button:focus-visible {
   line-height: .91;
 }
 .contact-headline .serif-word {
+  position: relative;
+  display: inline-block;
   font-size: 1.13em;
+}
+.contact-headline .serif-word::after {
+  content: '';
+  position: absolute;
+  left: .07em;
+  right: .04em;
+  bottom: -.045em;
+  height: .033em;
+  border-radius: 50% 42% 45% 37%;
+  background: var(--sun);
+  transform-origin: left center;
+  transform: rotate(-2deg) scaleX(var(--reveal, 1));
+  pointer-events: none;
 }
 .contact-arrow {
   display: grid;
@@ -1330,6 +1346,31 @@ a:focus-visible,button:focus-visible {
 .contact-headline:hover .contact-arrow {
   background: #ffffff15;
   transform: rotate(8deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .project-art {
+    --detail-drift: 20px;
+  }
+  .cube-composition, .auth-cta, .camera-frame {
+    translate: 0 calc((.5 - var(--progress)) * var(--detail-drift));
+  }
+  .contact-arrow > svg {
+    translate: 0 calc((1 - var(--reveal, 1)) * 10px);
+  }
+  .contact-headline:focus-visible .serif-word::after {
+    transform: rotate(-2deg);
+  }
+  .contact-headline:focus-visible .contact-arrow > svg {
+    translate: none;
+  }
+  @media (max-width: 767px) {
+    .project-art {
+      --detail-drift: 9px;
+    }
+    .contact-arrow > svg {
+      translate: 0 calc((1 - var(--reveal, 1)) * 5px);
+    }
+  }
 }
 .contact-baseline {
   display: flex;

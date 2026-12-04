@@ -33,6 +33,7 @@ test('production site loads WebGL and every local expression without runtime err
   await expect(page).toHaveTitle('Eswaramoorthy S — Senior Full Stack Engineer');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('Eswar');
+  await expect(page.locator('.site-header .identity')).toHaveText('Eswar.');
   await expect(page.locator('.project')).toHaveCount(3);
   expect(await page.locator('.face-canvas').evaluate(canvas => Boolean(canvas.getContext('webgl2')))).toBe(true);
   expect([...textureURLs.keys()].sort()).toEqual([

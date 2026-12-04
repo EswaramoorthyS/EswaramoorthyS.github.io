@@ -17,7 +17,7 @@ const Header = memo(function Header({ dark, toggle }: {
     dark: boolean;
     toggle: () => void;
 }) {
-    return <header className="site-header"><a className="identity" href="#home"><span className="avatar"><img src={faces.base.src} alt=""/></span><span>eswar<span className="identity-dot">.</span></span></a><nav aria-label="Main navigation"><a className="nav-work" href="#work">Work</a><a href="#experience">Experience</a><a className="nav-about" href="#about">About</a><a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal/></a><button className="theme-toggle" type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={dark}><span className="theme-sun" aria-hidden="true">☀</span><span className="theme-moon" aria-hidden="true">☾</span><span className="theme-knob"/></button></nav></header>;
+    return <header className="site-header"><a className="identity" href="#home"><span className="avatar"><img src={faces.base.src} alt=""/></span><span>Eswar<span className="identity-dot">.</span></span></a><nav aria-label="Main navigation"><a className="nav-work" href="#work">Work</a><a href="#experience">Experience</a><a className="nav-about" href="#about">About</a><a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal/></a><button className="theme-toggle" type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={dark}><span className="theme-sun" aria-hidden="true">☀</span><span className="theme-moon" aria-hidden="true">☾</span><span className="theme-knob"/></button></nav></header>;
 });
 function MascotHero() {
     const stageRef = useRef<HTMLDivElement>(null);
@@ -26,7 +26,7 @@ function MascotHero() {
     const onMood = useCallback((value: Mood) => setMood(value), []);
     return <section className="hero" id="home" aria-labelledby="hero-heading">
     <div className="hero-meta"><span>{profile.role} · {profile.company}</span><span><i className="location-dot"/> {profile.location}</span></div>
-    <div className="headline-wrap"><h1 ref={title} id="hero-heading" className="headline"><span>Hey, I’m </span><span className="marker">Eswar</span><span className="headline-stop">.</span></h1></div>
+    <div className="headline-wrap" data-scroll-scene="exit"><h1 ref={title} id="hero-heading" className="headline"><span>Hey, I’m </span><span className="marker">Eswar</span><span className="headline-stop">.</span></h1></div>
     <div className="hero-grid">
       <div className="hero-bio"><span className="handwritten">A little personality. A lot of pixels.</span><h2>I build things<br /> you’ll love to use.</h2><p>{profile.experience} building mobile and web experiences across healthcare, payments, and financial services. Currently a {profile.role} at {profile.company}.</p><a className="round-link" href="#work"><span className="round-link-icon">↓</span> Take a look around</a></div>
       <div ref={stageRef} className="stage"><div className={`face-hint ${mood.pulls ? 'hint-dismissed' : ''}`} aria-hidden="true">go on, pull a face.<svg viewBox="0 0 70 60" fill="none"><path d="M60 4C29 0 12 18 17 47m-9-9 9 10 8-13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/></svg></div></div>
@@ -79,7 +79,7 @@ function Contact() {
         }
         timeout.current = setTimeout(() => setStatus('Copy email'), 3500);
     };
-    return <section id="contact" className="contact-section" aria-labelledby="contact-heading" data-scroll-scene><div className="contact-topline"><span>Good things start with a conversation.</span><span aria-hidden="true">✳</span></div><a className="contact-headline" href={`mailto:${EMAIL}`}><h2 id="contact-heading">Have a good<br /><span className="serif-word">feeling?</span></h2><span className="contact-arrow"><Arrow diagonal/></span></a><div className="contact-baseline"><div><p>Let’s make something worth using.</p><a className="email-link" href={`mailto:${EMAIL}`}>{EMAIL}</a></div><button className="copy-email" type="button" onClick={copy} aria-live="polite">{status}<span aria-hidden="true">⧉</span></button></div></section>;
+    return <section id="contact" className="contact-section" aria-labelledby="contact-heading" data-scroll-scene><div className="contact-topline"><span>Good things start with a conversation.</span><span aria-hidden="true">✳</span></div><a className="contact-headline" href={`mailto:${EMAIL}`} data-scroll-reveal><h2 id="contact-heading">Have a good<br /><span className="serif-word">feeling?</span></h2><span className="contact-arrow"><Arrow diagonal/></span></a><div className="contact-baseline"><div><p>Let’s make something worth using.</p><a className="email-link" href={`mailto:${EMAIL}`}>{EMAIL}</a></div><button className="copy-email" type="button" onClick={copy} aria-live="polite">{status}<span aria-hidden="true">⧉</span></button></div></section>;
 }
 export default function App() {
     const [dark, toggle] = useTheme();
