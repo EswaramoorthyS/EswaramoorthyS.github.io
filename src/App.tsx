@@ -17,7 +17,7 @@ const Header = memo(function Header({ dark, toggle }: {
     dark: boolean;
     toggle: () => void;
 }) {
-    return <header className="site-header"><a className="identity" href="#home"><span className="avatar"><img src="/faces/base.webp" alt=""/></span><span>eswar<span className="identity-dot">.</span></span></a><nav aria-label="Main navigation"><a className="nav-work" href="#work">Work</a><a href="#experience">Experience</a><a className="nav-about" href="#about">About</a><a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal/></a><button className="theme-toggle" type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={dark}><span className="theme-sun" aria-hidden="true">☀</span><span className="theme-moon" aria-hidden="true">☾</span><span className="theme-knob"/></button></nav></header>;
+    return <header className="site-header"><a className="identity" href="#home"><span className="avatar"><img src={faces.base.src} alt=""/></span><span>eswar<span className="identity-dot">.</span></span></a><nav aria-label="Main navigation"><a className="nav-work" href="#work">Work</a><a href="#experience">Experience</a><a className="nav-about" href="#about">About</a><a className="nav-contact" href="#contact">Let’s talk <Arrow diagonal/></a><button className="theme-toggle" type="button" onClick={toggle} aria-label="Dark mode" aria-pressed={dark}><span className="theme-sun" aria-hidden="true">☀</span><span className="theme-moon" aria-hidden="true">☾</span><span className="theme-knob"/></button></nav></header>;
 });
 function MascotHero() {
     const stageRef = useRef<HTMLDivElement>(null);

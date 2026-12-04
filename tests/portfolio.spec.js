@@ -17,10 +17,17 @@ async function waitSettled(page) {
 }
 
 test('production site loads WebGL and every local expression without runtime errors', async ({page}) => {
-  const errors = [], failed = [];
+  const errors = [], failed = [], legacyTextures = [], textureURLs = new Map();
   page.on('pageerror', error => errors.push(error.message));
+  page.on('request', request => {
+    if (new URL(request.url()).pathname.startsWith('/faces/')) legacyTextures.push(request.url());
+  });
   page.on('response', response => {
-    if (response.url().startsWith('http://127.0.0.1:4173') && response.status() >= 400) failed.push(response.url());
+    const url = new URL(response.url());
+    if (url.origin !== 'http://127.0.0.1:4173') return;
+    if (response.status() >= 400) failed.push(response.url());
+    const texture = /^\/assets\/(base|[glx]_[a-z]+)-[\w-]+\.webp$/.exec(url.pathname);
+    if (texture) textureURLs.set(texture[1], url.pathname);
   });
   await open(page);
   await expect(page).toHaveTitle('Eswaramoorthy S — Senior Full Stack Engineer');
@@ -28,10 +35,20 @@ test('production site loads WebGL and every local expression without runtime err
   await expect(page.locator('h1')).toContainText('Eswar');
   await expect(page.locator('.project')).toHaveCount(3);
   expect(await page.locator('.face-canvas').evaluate(canvas => Boolean(canvas.getContext('webgl2')))).toBe(true);
-  const images = await page.evaluate(async () => Promise.all(['base','g_grimace','g_ouch','g_squish','l_left','l_right','x_cross','x_tongue','x_shock','x_laugh','x_skeptic','x_whistle','x_smug','x_dizzy'].map(async key => {
-    const image = new Image(); image.src = `/faces/${key}.webp`; await image.decode(); return [image.naturalWidth, image.naturalHeight];
-  })));
+  expect([...textureURLs.keys()].sort()).toEqual([
+    'base', 'g_grimace', 'g_ouch', 'g_squish', 'l_left', 'l_right', 'x_cross',
+    'x_dizzy', 'x_laugh', 'x_shock', 'x_skeptic', 'x_smug', 'x_tongue', 'x_whistle',
+  ]);
+  await expect(page.locator('.avatar img')).toHaveAttribute('src', textureURLs.get('base'));
+  await expect(page.locator('link[rel="preload"][as="image"]')).toHaveAttribute('href', textureURLs.get('base'));
+  const images = await page.evaluate(urls => Promise.all(urls.map(async url => {
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  })), [...textureURLs.values()]);
   expect(images).toEqual(Array(14).fill([1024, 1024]));
+  expect(legacyTextures).toEqual([]);
   expect(errors).toEqual([]);
   expect(failed).toEqual([]);
 });
@@ -205,13 +222,18 @@ test('a usable static mascot is shown when WebGL is unavailable', async ({page})
   });
   await page.goto('/');
   await expect(page.locator('.face-hit')).toHaveAttribute('data-fallback','true');
-  await expect(page.locator('.face-fallback img')).toBeVisible();
+  const fallback = page.locator('.face-fallback img');
+  await expect(fallback).toBeVisible();
+  await expect(fallback).toHaveAttribute('src', /^\/assets\/base-[\w-]+\.webp$/);
+  await expect.poll(() => fallback.evaluate(image => image.naturalWidth)).toBe(1024);
   await page.getByRole('button',{name:'Surprise the mascot'}).click();
   await expect(page.locator('.current-mood')).toHaveText('goofy');
+  await expect(fallback).toHaveAttribute('src', /^\/assets\/x_tongue-[\w-]+\.webp$/);
+  await expect.poll(() => fallback.evaluate(image => image.naturalWidth)).toBe(1024);
 });
 
 test('missing expression gracefully falls back without breaking interaction', async ({page}) => {
-  await page.route('**/faces/g_ouch.webp', route=>route.abort());
+  await page.route(/\/assets\/g_ouch-[\w-]+\.webp$/, route=>route.abort());
   await open(page);
   const point = await stagePoint(page,.5,.2);
   await page.mouse.move(point.x,point.y);await page.mouse.down();

@@ -4,9 +4,13 @@ import {resolve} from 'node:path';
 
 // Local-only approximation. All 14 registered textures keep their original
 // dimensions and landmarks. No reference photograph is uploaded or embedded.
-// Run once against the original expression set, with the local app running.
+// Run against the original expression set, with the local app running.
 const root = resolve(import.meta.dirname, '..');
-const inputDirectory = resolve(process.argv[2] || resolve(root, 'public/faces'));
+const outputDirectory = resolve(root, 'src/face/textures');
+if (!process.argv[2] || resolve(process.argv[2]) === outputDirectory) {
+  throw new Error('Provide a separate directory containing the original, unstyled expressions.');
+}
+const inputDirectory = resolve(process.argv[2]);
 const keys = ['base', 'g_grimace', 'g_ouch', 'g_squish', 'l_left', 'l_right', 'x_cross', 'x_tongue', 'x_shock', 'x_laugh', 'x_skeptic', 'x_whistle', 'x_smug', 'x_dizzy'];
 const browser = await chromium.launch({executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH || undefined});
 const page = await browser.newPage();
@@ -81,7 +85,7 @@ try {
       }
       return canvas.toDataURL('image/webp', .96).split(',')[1];
     }, {data: input.toString('base64')});
-    await writeFile(resolve(root, 'public/faces', `${key}.webp`), Buffer.from(output, 'base64'));
+    await writeFile(resolve(outputDirectory, `${key}.webp`), Buffer.from(output, 'base64'));
     console.log(`Styled ${key}`);
   }
 } finally { await browser.close(); }

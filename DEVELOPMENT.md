@@ -64,7 +64,7 @@ PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/absolute/path/to/chrome npm test
 - `src/face/engine.ts`: raw WebGL2 UV mesh, four grabs, spring physics, textures, and blush shader.
 - `src/face/FaceCanvas.tsx`: pointer/touch director, idle expressions, hit testing, keyboard control, and fallback.
 - `src/face/content.ts`: expression paths, mood labels, and shared measured landmarks.
-- `public/faces/`: fourteen registered 1024px mascot expressions, local only.
+- `src/face/textures/`: fourteen registered 1024px mascot expressions. Vite hashes the filenames in production so browsers pick up new artwork even if an old expression is cached.
 - `public/assets/`: favicon and social preview; `public/default.html` preserves the old URL.
 - `README.md`: portfolio overview, project links, setup, verification, and deployment guide.
 
@@ -76,7 +76,7 @@ The timeline runs newest-first through Optum, Infinite, Lancesoft, Market Simpli
 
 All UI illustrations are labeled **concepts, not product screenshots**; professional illustrations do not reproduce client UI. Do not publish raw resume JSON, a reference photo, or a phone number. Do not invent certifications, clients, dates, experience totals, metrics, testimonials, or press coverage.
 
-The mascot is a local approximation inspired by the user's supplied photo, not a photorealistic portrait. Dark hair, warm skin, light jaw stubble, and navy knitwear are applied across all expressions. The original lips and mouth remain unobstructed; no painted moustache is added. The reference photo is neither uploaded nor embedded. `scripts/style-mascot.mjs` documents the local processing and expects original textures; do not run it on already-styled images. Pass an original-texture directory as its first argument to regenerate `public/faces/` without modifying the source set.
+The mascot is a local approximation inspired by the user's supplied photo, not a photorealistic portrait. Dark hair, warm skin, light jaw stubble, and navy knitwear are applied across all expressions. The original lips and mouth remain unobstructed; no painted moustache is added. The reference photo is neither uploaded nor embedded. `scripts/style-mascot.mjs` documents the local processing and expects original textures; do not run it on already-styled images. Pass an original-texture directory as its first argument to regenerate `src/face/textures/` without modifying the source set.
 
 Fonts load from Fontshare and Google Fonts with system fallbacks. There are no analytics scripts, secrets, paid services, or fake newsletter submissions.
 

@@ -96,8 +96,8 @@ jobs:
           test -s _pages/artifact.tar
           tar -tf _pages/artifact.tar > _pages/contents.txt
           if ! grep -Fxq './index.html' _pages/contents.txt ||
-            [[ "$(grep -Ec '^\./faces/[^/]+\.webp$' _pages/contents.txt)" -ne 14 ]]; then
-            echo '::error::The Pages archive must contain index.html and all 14 mascot textures.'
+            [[ "$(grep -Ec '^\./assets/(base|[glx]_[a-z]+)-[A-Za-z0-9_-]+\.webp$' _pages/contents.txt)" -ne 14 ]]; then
+            echo '::error::The Pages archive must contain index.html and all 14 hashed mascot textures.'
             exit 1
           fi
           if grep -Eq '(^|/)(src|node_modules|tests|\.git)(/|$)' _pages/contents.txt; then
