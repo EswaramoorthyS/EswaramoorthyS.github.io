@@ -115,8 +115,8 @@ src/
     content.ts          Expressions and measured UV landmarks
     engine.ts           WebGL mesh, textures, springs, and blush shader
     FaceCanvas.tsx      Input handling, expressions, lifecycle, and fallbacks
+    textures/           Fourteen aligned WebP expressions with hashed build URLs
 public/
-  faces/                Fourteen aligned local WebP expressions
   assets/               Favicon and social preview
   default.html          Legacy URL redirect
 scripts/

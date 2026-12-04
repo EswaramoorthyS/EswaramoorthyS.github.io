@@ -1,19 +1,34 @@
+import base from './textures/base.webp';
+import grimace from './textures/g_grimace.webp';
+import ouch from './textures/g_ouch.webp';
+import squish from './textures/g_squish.webp';
+import left from './textures/l_left.webp';
+import right from './textures/l_right.webp';
+import cross from './textures/x_cross.webp';
+import dizzy from './textures/x_dizzy.webp';
+import laugh from './textures/x_laugh.webp';
+import shock from './textures/x_shock.webp';
+import skeptic from './textures/x_skeptic.webp';
+import smug from './textures/x_smug.webp';
+import tongue from './textures/x_tongue.webp';
+import whistle from './textures/x_whistle.webp';
+
 /** Registered 1024px cut-outs: do not crop or resize individual expressions. */
 export const faces = {
-  base: {src: '/faces/base.webp', mood: 'chill'},
-  l_left: {src: '/faces/l_left.webp', mood: 'watching you'},
-  l_right: {src: '/faces/l_right.webp', mood: 'watching you'},
-  x_cross: {src: '/faces/x_cross.webp', mood: 'suspicious'},
-  x_tongue: {src: '/faces/x_tongue.webp', mood: 'goofy'},
-  x_shock: {src: '/faces/x_shock.webp', mood: 'startled'},
-  x_laugh: {src: '/faces/x_laugh.webp', mood: 'cackling'},
-  x_skeptic: {src: '/faces/x_skeptic.webp', mood: 'unconvinced'},
-  x_whistle: {src: '/faces/x_whistle.webp', mood: 'innocent'},
-  x_smug: {src: '/faces/x_smug.webp', mood: 'smug'},
-  x_dizzy: {src: '/faces/x_dizzy.webp', mood: 'seeing stars'},
-  g_grimace: {src: '/faces/g_grimace.webp', mood: 'being squeezed'},
-  g_ouch: {src: '/faces/g_ouch.webp', mood: 'OW'},
-  g_squish: {src: '/faces/g_squish.webp', mood: 'pinched'},
+  base: {src: base, mood: 'chill'},
+  l_left: {src: left, mood: 'watching you'},
+  l_right: {src: right, mood: 'watching you'},
+  x_cross: {src: cross, mood: 'suspicious'},
+  x_tongue: {src: tongue, mood: 'goofy'},
+  x_shock: {src: shock, mood: 'startled'},
+  x_laugh: {src: laugh, mood: 'cackling'},
+  x_skeptic: {src: skeptic, mood: 'unconvinced'},
+  x_whistle: {src: whistle, mood: 'innocent'},
+  x_smug: {src: smug, mood: 'smug'},
+  x_dizzy: {src: dizzy, mood: 'seeing stars'},
+  g_grimace: {src: grimace, mood: 'being squeezed'},
+  g_ouch: {src: ouch, mood: 'OW'},
+  g_squish: {src: squish, mood: 'pinched'},
 } as const;
 
 export type FaceKey = keyof typeof faces;
