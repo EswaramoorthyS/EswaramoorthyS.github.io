@@ -116,6 +116,53 @@
   background: #e1d7cb;
   color: #4d3830;
 }
+.contribution-demo {
+  min-width: 0;
+}
+.workflow-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 2px 0;
+}
+.workflow-caption {
+  font-size: 11px;
+  font-weight: 600;
+}
+.workflow-caption p {
+  margin-top: 2px;
+  color: var(--mute);
+  font-size: 10px;
+  font-weight: 400;
+}
+.workflow-play {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 124px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border: 1px solid var(--line);
+  border-radius: 40px;
+  background: var(--field);
+  font-size: 10px;
+  font-weight: 600;
+  transition: background .18s, color .18s, border-color .18s;
+}
+.workflow-play:hover {
+  border-color: var(--disc);
+  background: var(--disc);
+  color: #fff;
+}
+.workflow-play svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
 .visual-pharmacy {
   background: #e2d5c7;
   color: #543c33;
@@ -266,6 +313,27 @@
 .concept-flow > span + span::before {
   background: none;
   border: 1px solid var(--concept-ink);
+}
+.visual-pharmacy .concept-flow > span {
+  margin: -3px -6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  transition: background .22s, box-shadow .22s;
+}
+.visual-pharmacy .concept-flow {
+  font-size: 9px;
+}
+.visual-pharmacy .concept-flow > span[data-step='current'] {
+  background: #f3e1d0;
+  box-shadow: inset 2px 0 #995a3c;
+  font-weight: 700;
+}
+.visual-pharmacy .concept-flow > span[data-step]::before {
+  background: var(--concept-ink);
+  border: 0;
+}
+.visual-pharmacy .concept-flow > span[data-step='complete']::before {
+  opacity: .55;
 }
 .concept-bottom {
   border-top: 1px solid #26372822;
@@ -420,12 +488,54 @@
   margin-top: 5px;
 }
 .detail-toggle {
-  font-size: 22px;
-  font-weight: 400;
-  transition: transform .2s;
+  position: relative;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.detail-toggle::before, .detail-toggle::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 10px;
+  height: 1px;
+  background: currentColor;
+}
+.detail-toggle::after {
+  transform: rotate(90deg) scaleX(1);
+  transition: transform .2s ease;
 }
 .contribution-accordions details[open] .detail-toggle {
-  transform: rotate(45deg);
+  border-color: var(--disc);
+  background: var(--disc);
+  color: #fff;
+}
+.contribution-accordions details[open] .detail-toggle::after {
+  transform: rotate(90deg) scaleX(0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .contribution-accordions details[open] .additional-work-body {
+    animation: contribution-body-in .2s ease-out both;
+  }
+  @keyframes contribution-body-in {
+    from { opacity: .58; translate: 0 -4px; }
+    to { opacity: 1; translate: 0 0; }
+  }
+  @supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+    .contribution-accordions details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size .22s cubic-bezier(.2,.75,.25,1), content-visibility .22s allow-discrete;
+    }
+    .contribution-accordions details[open]::details-content {
+      block-size: auto;
+    }
+  }
 }
 .additional-work-body {
   padding-bottom: 23px;
@@ -502,6 +612,26 @@
     left: 18px;
   }
 }
+/* The split layout at tablet widths is as narrow as the mobile phone mockup. */
+@media (max-width: 960px) {
+  .visual-pharmacy .concept-intro {
+    font-size: clamp(15px, 4.5vw, 20px);
+    margin-top: 12%;
+  }
+  .visual-pharmacy .concept-art {
+    height: clamp(40px, 13vw, 52px);
+    margin-top: 9%;
+  }
+  .visual-pharmacy .concept-flow {
+    margin-top: 9%;
+    gap: 6px;
+    font-size: 8px;
+  }
+  .visual-pharmacy .concept-bottom {
+    margin-top: 8%;
+    padding-top: 5px;
+  }
+}
 @media (max-width: 767px) {
   .professional-section {
     padding: 65px 5%;
@@ -531,8 +661,10 @@
   .contribution .contribution-copy {
     order: 2;
   }
-  .contribution .contribution-visual {
+  .contribution .contribution-visual, .contribution .contribution-demo {
     order: 1;
+  }
+  .contribution .contribution-visual {
     aspect-ratio: .95;
     --phone-travel: -28px;
   }
@@ -590,6 +722,15 @@
   .concept-art {
     height: 80px;
     margin-top: 12%;
+  }
+  .visual-pharmacy .concept-intro {
+    font-size: clamp(15px, 4.5vw, 27px);
+  }
+  .visual-pharmacy .concept-art {
+    height: clamp(40px, 13vw, 80px);
+  }
+  .visual-pharmacy .concept-flow {
+    font-size: clamp(7px, 2.1vw, 10px);
   }
   .concept-flow {
     margin-top: 12%;
