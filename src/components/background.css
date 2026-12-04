@@ -1,0 +1,555 @@
+.about-languages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px 25px;
+  align-items: baseline;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+  margin-top: 24px;
+  font-size: 11px;
+}
+.about-languages > span {
+  font-weight: 600;
+}
+.about-languages p {
+  display: flex;
+  gap: 7px;
+}
+.about-languages small {
+  color: var(--mute);
+  font-size: 9px;
+}
+.skills-section {
+  margin-top: 75px;
+  padding-top: 35px;
+  border-top: 1px solid var(--line);
+}
+.skills-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 35px;
+}
+.skills-heading h3 {
+  font-size: clamp(29px, 3.4vw, 46px);
+  font-weight: 550;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.skills-heading > p {
+  font-size: 11px;
+  color: var(--mute);
+}
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 35px 6%;
+}
+.skill-group {
+  border-top: 1px solid var(--line);
+  padding-top: 19px;
+}
+.skill-group h4 {
+  font-size: 22px;
+  font-weight: 550;
+  line-height: 1.2;
+  letter-spacing: -.7px;
+}
+.skill-group > p {
+  font-size: 11px;
+  color: var(--mute);
+  line-height: 1.85;
+  margin-top: 11px;
+}
+.skill-group ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  list-style: none;
+  padding: 0;
+  margin: 17px 0 0;
+}
+.skill-group li {
+  font-size: 9px;
+  color: var(--mute);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 4px 8px;
+}
+.background-section {
+  padding: 80px 5% 100px;
+  border-top: 1px solid var(--line);
+}
+.background-heading h2 {
+  font-size: clamp(46px, 5.4vw, 78px);
+  line-height: 1.04;
+  letter-spacing: -.055em;
+  font-weight: 600;
+}
+.background-grid {
+  display: grid;
+  grid-template-columns: 1.1fr .9fr;
+  gap: 13%;
+  margin-top: 45px;
+}
+.background-grid h3 {
+  font-size: 21px;
+  letter-spacing: -.5px;
+  font-weight: 550;
+  margin-bottom: 24px;
+}
+.education-item {
+  border-top: 1px solid var(--line);
+  padding-block: 22px 25px;
+}
+.education-period {
+  color: var(--mute);
+  font-size: 10px;
+}
+.education-item h4 {
+  font-size: 21px;
+  letter-spacing: -.5px;
+  line-height: 1.3;
+  font-weight: 550;
+  margin-top: 11px;
+}
+.education-item > p {
+  color: var(--mute);
+  font-size: 11px;
+  line-height: 1.9;
+  margin-top: 7px;
+}
+.education-item > .education-affiliation {
+  color: var(--ink);
+  font-size: 11px;
+  margin-top: 4px;
+}
+.education-result {
+  display: block;
+  color: var(--mute);
+  font-size: 10px;
+  margin-top: 10px;
+}
+.education-item > a {
+  display: inline-flex;
+  gap: 20px;
+  font-size: 10px;
+  margin-top: 15px;
+}
+.education-item > a:hover {
+  color: var(--disc);
+}
+.coding-section > p {
+  color: var(--mute);
+  font-size: 12px;
+  line-height: 1.9;
+  max-width: 350px;
+}
+.coding-links {
+  margin-top: 24px;
+}
+.coding-links > a {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 18px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+.coding-links > a:hover {
+  color: var(--disc);
+}
+.coding-links small {
+  display: block;
+  color: var(--mute);
+  font-size: 10px;
+  margin-top: 4px;
+}
+.coding-section > .profile-note {
+  font-size: 9px;
+  margin-top: 16px;
+}
+/* Independent work is intentionally quieter than the professional contribution scenes. */
+.independent-section {
+  padding-top: 80px;
+  padding-bottom: 65px;
+  border-top: 1px solid var(--line);
+  max-width: none;
+}
+.independent-section .section-heading h2 {
+  font-size: clamp(45px, 5.5vw, 78px);
+}
+.independent-section .project-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+.independent-section .project-list > .sr-only {
+  position: absolute;
+}
+.independent-section .project {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 22px;
+  margin: 0;
+  min-width: 0;
+}
+.independent-section .project .project-copy {
+  order: 2;
+}
+.independent-section .project .project-art {
+  order: 1;
+  aspect-ratio: .96;
+}
+.independent-section .project-copy h3 {
+  font-size: 30px;
+  margin-top: 11px;
+}
+.independent-section .project-category {
+  font-size: 17px;
+}
+.independent-section .project-copy > p {
+  font-size: 11px;
+  margin-top: 15px;
+  max-width: none;
+}
+.independent-section .project-repo {
+  font-size: 10px;
+  margin-top: 20px;
+}
+.independent-section .project-tags > span {
+  font-size: 8px;
+}
+.independent-section .more-work {
+  margin-top: 40px;
+}
+.independent-section .icube-main > h4 {
+  font-size: clamp(25px, 2.7vw, 42px);
+}
+.independent-section .icube-nav > span {
+  font-size: 19px;
+}
+.independent-section .icube-nav small {
+  font-size: 4px;
+}
+.independent-section .cube-composition {
+  transform: scale(.55);
+  right: 4%;
+  top: 7%;
+}
+.independent-section .icube-main > p,.independent-section .icube-footer {
+  font-size: 4px;
+}
+.independent-section .icube-cta {
+  font-size: 4px;
+  padding: 5px 7px;
+  margin-top: 9px;
+}
+.independent-section .auth-phone {
+  border-width: 3px;
+  border-radius: 23px;
+}
+.independent-section .auth-brand {
+  font-size: 22px;
+}
+.independent-section .auth-greeting {
+  font-size: clamp(22px, 2vw, 30px);
+}
+.independent-section .auth-screen > p,.independent-section .auth-field,.independent-section .auth-cta {
+  font-size: 4px;
+}
+.independent-section .auth-screen > small {
+  font-size: 4px;
+}
+.independent-section .auth-screen > .auth-small {
+  font-size: 3px;
+}
+.independent-section .auth-flower {
+  font-size: 50px;
+}
+.independent-section .phone-status {
+  font-size: 4px;
+}
+.independent-section .native-art-word {
+  font-size: 6.8vw;
+  left: 15px;
+}
+.independent-section .camera-toolbar {
+  font-size: 9px;
+}
+.independent-section .camera-toolbar > small {
+  font-size: 4px;
+}
+.independent-section .camera-shutter {
+  width: 20px;
+  height: 20px;
+}
+.independent-section .camera-controls > small,.independent-section .live-label,.independent-section .frame-caption {
+  font-size: 4px;
+}
+.independent-section .art-label {
+  font-size: 7px;
+  left: 16px;
+  top: 17px;
+}
+.independent-section .art-disclosure {
+  font-size: 6px;
+  left: 16px;
+}
+.independent-section .art-open {
+  width: 25px;
+  height: 25px;
+  top: 13px;
+  right: 13px;
+}
+.independent-section .demo-link {
+  display: inline-flex;
+  gap: 15px;
+  align-items: center;
+  font-size: 10px;
+  margin-top: 14px;
+}
+.demo-link svg {
+  width: 14px;
+  height: 14px;
+}
+@media (max-width: 1100px) {
+  .independent-section .project-list {
+    gap: 22px;
+  }
+  .independent-section .project-copy h3 {
+    font-size: 27px;
+  }
+  .independent-section .icube-main > h4 {
+    font-size: 26px;
+  }
+  .independent-section .cube-composition {
+    transform: scale(.4);
+    top: -5%;
+  }
+  .independent-section .auth-greeting {
+    font-size: 22px;
+  }
+  .independent-section .auth-phone {
+    border-radius: 19px;
+  }
+  .independent-section .auth-endnote {
+    font-size: 4px;
+  }
+  .skills-heading > p {
+    max-width: 230px;
+  }
+  .skills-grid {
+    column-gap: 4%;
+  }
+}
+@media (max-width: 767px) {
+  .site-header nav > .nav-about {
+    display: none;
+  }
+  .hero-meta > span:first-child {
+    max-width: 215px;
+    line-height: 1.65;
+  }
+  .hero-meta > span:last-child {
+    flex-shrink: 0;
+  }
+  .skills-section {
+    margin-top: 43px;
+    padding-top: 29px;
+  }
+  .skills-heading {
+    display: block;
+    margin-bottom: 27px;
+  }
+  .skills-heading h3 {
+    font-size: 32px;
+  }
+  .skills-heading > p {
+    margin-top: 15px;
+    max-width: none;
+  }
+  .skills-grid {
+    grid-template-columns: 1fr;
+    gap: 25px;
+  }
+  .skill-group h4 {
+    font-size: 24px;
+  }
+  .skill-group > p {
+    font-size: 12px;
+  }
+  .skill-group li {
+    font-size: 10px;
+  }
+  .background-section {
+    padding: 60px 5% 65px;
+  }
+  .background-heading h2 {
+    font-size: 49px;
+  }
+  .background-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    margin-top: 33px;
+  }
+  .background-grid h3 {
+    font-size: 23px;
+    margin-bottom: 20px;
+  }
+  .education-item h4 {
+    font-size: 22px;
+  }
+  .education-item > p {
+    font-size: 12px;
+  }
+  .education-item > a {
+    font-size: 11px;
+  }
+  .coding-section > p {
+    max-width: none;
+  }
+  .independent-section {
+    padding-top: 60px;
+  }
+  .independent-section .section-heading h2 {
+    font-size: 51px;
+  }
+  .independent-section .project-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 45px;
+  }
+  .independent-section .project .project-art {
+    aspect-ratio: 1.03;
+  }
+  .independent-section .project-copy h3 {
+    font-size: 36px;
+  }
+  .independent-section .project-copy > p {
+    font-size: 12px;
+  }
+  .independent-section .project-tags > span {
+    font-size: 9px;
+  }
+  .independent-section .project-category {
+    font-size: 19px;
+  }
+  .independent-section .icube-main > h4 {
+    font-size: clamp(30px, 7.8vw, 58px);
+  }
+  .independent-section .icube-nav > span {
+    font-size: 23px;
+  }
+  .independent-section .icube-nav small {
+    font-size: 5px;
+  }
+  .independent-section .cube-composition {
+    transform: scale(.7);
+    top: 20%;
+    right: 8%;
+  }
+  .independent-section .icube-main > p,.independent-section .icube-footer {
+    font-size: 5px;
+  }
+  .independent-section .icube-cta {
+    font-size: 5px;
+    padding: 7px 9px;
+    margin-top: 12px;
+  }
+  .independent-section .auth-phone {
+    border-width: 4px;
+    border-radius: 26px;
+  }
+  .independent-section .auth-brand {
+    font-size: 28px;
+  }
+  .independent-section .auth-greeting {
+    font-size: clamp(25px, 6.1vw, 43px);
+  }
+  .independent-section .auth-screen > p,.independent-section .auth-field,.independent-section .auth-cta {
+    font-size: 6px;
+  }
+  .independent-section .auth-screen > small {
+    font-size: 5px;
+  }
+  .independent-section .auth-screen > .auth-small {
+    font-size: 3.6px;
+  }
+  .independent-section .auth-flower {
+    font-size: 75px;
+  }
+  .independent-section .phone-status {
+    font-size: 5px;
+  }
+  .independent-section .native-art-word {
+    font-size: 24vw;
+  }
+  .independent-section .camera-toolbar {
+    font-size: 12px;
+  }
+  .independent-section .camera-toolbar > small {
+    font-size: 5px;
+  }
+  .independent-section .camera-shutter {
+    width: 25px;
+    height: 25px;
+  }
+  .independent-section .camera-controls > small,.independent-section .live-label,.independent-section .frame-caption {
+    font-size: 5px;
+  }
+  .independent-section .art-label {
+    font-size: 8px;
+    left: 20px;
+    top: 19px;
+  }
+  .independent-section .art-disclosure {
+    font-size: 7px;
+    left: 20px;
+  }
+  .independent-section .art-open {
+    width: 25px;
+    height: 25px;
+    top: 15px;
+    right: 17px;
+  }
+}
+@media (max-width: 389px) {
+  .background-heading h2 {
+    font-size: 43px;
+  }
+  .independent-section .section-heading h2 {
+    font-size: 46px;
+  }
+  .independent-section .auth-phone {
+    border-width: 3px;
+    border-radius: 22px;
+  }
+  .independent-section .auth-brand {
+    font-size: 24px;
+  }
+  .independent-section .auth-greeting {
+    font-size: 25px;
+  }
+  .independent-section .auth-screen > p,.independent-section .auth-field,.independent-section .auth-cta {
+    font-size: 4px;
+  }
+  .independent-section .auth-screen > small {
+    font-size: 4px;
+  }
+  .independent-section .auth-screen > .auth-small {
+    font-size: 3px;
+  }
+  .independent-section .auth-flower {
+    font-size: 60px;
+  }
+  .independent-section .phone-status {
+    font-size: 4px;
+  }
+  .independent-section .cube-composition {
+    transform: scale(.55);
+    top: 10%;
+  }
+}

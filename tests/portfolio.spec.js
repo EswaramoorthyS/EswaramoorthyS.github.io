@@ -23,7 +23,7 @@ test('production site loads WebGL and every local expression without runtime err
     if (response.url().startsWith('http://127.0.0.1:4173') && response.status() >= 400) failed.push(response.url());
   });
   await open(page);
-  await expect(page).toHaveTitle('Eswaramoorthy — Frontend & Mobile Developer');
+  await expect(page).toHaveTitle('Eswaramoorthy S — Senior Full Stack Engineer');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('Eswar');
   await expect(page.locator('.project')).toHaveCount(3);
@@ -233,7 +233,7 @@ test('no sideways scrolling at fourteen widths and fitted desktop heading', asyn
   for(const width of [320,360,390,430,550,600,767,768,820,960,1024,1200,1440,1920]){
     await page.setViewportSize({width,height:1000});
     await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-    const bounds=await page.locator('.hero-bio,.hero-aside,.project-copy,.contact-section').evaluateAll(elements=>elements.map(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})));
+    const bounds=await page.locator('.site-header nav,.hero-bio,.hero-aside,.contribution-copy,.career-role,.skill-group,.education-item,.project-copy,.contact-section').evaluateAll(elements=>elements.map(el=>({left:el.getBoundingClientRect().left,right:el.getBoundingClientRect().right})));
     for(const b of bounds){expect(b.left).toBeGreaterThanOrEqual(-1);expect(b.right).toBeLessThanOrEqual(width+1)}
     if(width>=768)await expect.poll(()=>page.locator('h1').evaluate(el=>el.offsetWidth/el.parentElement.clientWidth)).toBeGreaterThan(.98);
   }

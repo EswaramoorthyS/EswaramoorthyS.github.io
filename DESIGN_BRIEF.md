@@ -2,9 +2,9 @@
 
 ## Goal
 
-Build an aesthetically distinctive, scroll-animated portfolio for Eswaramoorthy, a frontend and mobile developer based in India. Use the supplied stretchable-face concept as the opening interaction, not as a fictional identity or a one-screen replacement for the portfolio.
+Build an aesthetically distinctive, scroll-animated portfolio for Eswaramoorthy S, Senior Full Stack Engineer at Optum Global Solutions since March 2026, based in Bangalore, India, with 6+ years of full-stack experience. Use the supplied stretchable-face concept as the opening interaction, not as a fictional identity or a one-screen replacement for the portfolio.
 
-The page should communicate two things immediately: thoughtful frontend/mobile craft and a playful approach to interaction. Keep real work, contact information, and navigation usable independently of the mascot.
+The page should communicate two things immediately: thoughtful full-stack/mobile craft and a playful approach to interaction. Keep professional contributions, career history, contact information, and navigation usable independently of the mascot.
 
 ## Visual system
 
@@ -32,19 +32,24 @@ Keep every expression at 1024 × 1024, registered to the same coordinate space. 
 
 ## Scroll story
 
-1. The playful introduction.
+1. The playful introduction, with current Optum role, Bangalore location, and 6+ years of experience.
 2. A quiet React / React Native / Flutter / JavaScript / Node.js toolkit strip.
-3. Three large alternating project scenes, with scroll-linked device composition rather than repetitive fade-up cards.
-4. A personal introduction and concise frontend/mobile/backend capabilities.
-5. A cobalt contact finish with working email and copy feedback, followed by real social links.
+3. Three professional contribution scenes—Optum Rx, Sentara Healthcare, Keppel Electric—with scroll-linked conceptual devices and clear team/employer context. Follow with keyboard-operable expandable entries for Kotak Mahindra Bank, Virtual Trading, Review IT, and RapidEvCharge.
+4. A seven-role, newest-first career timeline: Optum, Infinite, Lancesoft (SoftwareONE client assignment), Market Simplified, Mindset, Fenfeo, and Freelance. Use a sticky desktop introduction and a scroll-active marker/detail accent; keep every role readable and remove animation under reduced motion.
+5. A personal introduction, Tamil (native) / English (professional), and five skill groups: Mobile, Frontend, Backend & data, Delivery & quality, and Conversational interfaces.
+6. A separate independent-work section for iCube, the React Native authentication/list sample, and the React camera experiment, retaining All work / Web / Mobile filters and repository links.
+7. Education at Angel College of Engineering and Technology (Anna University) and Shanthi Nikethan Higher Secondary School, plus GitHub, LeetCode, and HackerRank profiles.
+8. A cobalt contact finish with working email and copy feedback, followed by real social links.
 
 Keep scrolling native. Do not trap the wheel, force snap points, hide substantive content awaiting animation, or add continuous decorative motion. Reduced-motion preferences remove parallax and spring overshoot.
 
 ## Content integrity
 
-Feature the verified iCube, React Native authentication/list sample, and React camera repositories. Do not invent clients, years of experience, testimonials, press coverage, metrics, or shipped-product claims. Label all original UI illustrations as illustrations, not screenshots.
+Present employer/client work as contributions, never independent product ownership or public source repositories. Keep Optum Global Solutions current (Mar 2026 — Present), Infinite employment (Sep 2024 — Mar 2026) distinct from the Sentara contribution period (Sep 2024 — Aug 2025), and Lancesoft employment/SoftwareONE assignment clear (Jun 2023 — Aug 2024). Do not assign unsupported dates to the four additional contributions.
 
-Do not include a newsletter that pretends to subscribe users without a backend. Use actual email contact instead. Update the README to explain the portfolio, real project links, local setup, verification, and GitHub Pages deployment.
+Keep curated professional content in typed `src/data/portfolio.ts`, consumed by `Professional.tsx`, `Career.tsx`, and `Background.tsx`; independent repository data and previews stay in `src/App.tsx`. Publish no raw resume JSON, reference photograph, or phone number. Do not invent certifications, clients, experience totals, testimonials, press coverage, metrics, or shipped-product claims. Label original UI illustrations as concepts, not product screenshots or reproductions of client interfaces.
+
+Do not include a newsletter that pretends to subscribe users without a backend. Use actual email contact instead. Keep README and DEVELOPMENT aligned with the professional story, separate real repository links, local setup, verification, and GitHub Pages deployment; retain `docs/portfolio-preview.png` as the documentation preview path.
 
 ## Delivery and verification
 
@@ -52,4 +57,5 @@ Do not include a newsletter that pretends to subscribe users without a backend. 
 - Use patched build tooling, a committed lockfile, and local face images rather than asset hotlinks.
 - Build a static `dist/` for GitHub Pages. CI type-checks, builds, then runs Playwright against the production preview. Deploy that same tested artifact only after a `main` run succeeds.
 - Playwright must exercise distinct grab zones, deformation and settling, tap, real two-finger touch, four-pointer limits, patience/dizzy, idle eyes, dark persistence, filters, copy success/failure, keyboard navigation, reduced motion, WebGL/image fallbacks, and responsive overflow.
+- `tests/resume.spec.js` verifies current identity/dates and all seven roles, native-scroll timeline activation, reduced-motion readability, employer/client context, professional/independent separation, conceptual-art disclosures, keyboard accordions, skills/education/languages/coding links, privacy checks, and section screenshots.
 - Review desktop/tablet/mobile and light/dark screenshots before opening the PR. Do not merge or deploy without authorization.
